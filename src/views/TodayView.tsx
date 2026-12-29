@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AnatomyViewer } from '../components/AnatomyViewer';
 import { QuickVoiceButton } from '../components/QuickVoiceButton';
+import { WaterGlass } from '../components/WaterGlass';
 import { useApp } from '../context/AppContext';
 import {
   addDays,
@@ -577,64 +578,76 @@ export function TodayView() {
           </div>
         </motion.div>
 
-        {/* 3. FUEL */}
+        {/* 3. FUEL — Frosted glass water tumbler + steel-blue & champagne-emerald progress */}
         <motion.div
           whileHover={CARD_HOVER}
           className="glass-card rounded-[22px] p-6 flex flex-col justify-between min-h-[328px]"
         >
-          <div className="space-y-6">
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-[17px] font-medium text-[#f3f1ec]">Fuel</h2>
-              <span className="text-[13px] text-[#a3a097]">Daily targets</span>
-            </div>
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[17px] font-medium text-[#f3f1ec]">Fuel</h2>
+            <span className="text-[13px] text-[#a3a097]">Daily targets</span>
+          </div>
 
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-[15px]">
-                <span className="text-[#f3f1ec]">Water</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-[13.5px] text-[#a3a097] tabular-nums">
-                    {displayWaterCompact(metric.waterMl, data.settings.waterTargetMl, data.settings.unitSystem)}
-                  </span>
+          <div className="my-auto space-y-5 py-2">
+            {/* Water 2-column row */}
+            <div className="flex items-center gap-3.5">
+              <WaterGlass currentMl={metric.waterMl} targetMl={data.settings.waterTargetMl} />
+
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13.5px] text-[#a3a097]">Water</span>
                   {metric.waterMl > 0 && (
                     <motion.button
                       whileTap={TAP_SCALE}
                       onClick={() => undoWater(selectedDate)}
                       title="Undo water"
-                      className="text-[#a3a097] hover:text-[#f3f1ec]"
+                      className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors"
                     >
                       <Undo2 className="h-3.5 w-3.5" />
                     </motion.button>
                   )}
                 </div>
-              </div>
-              <div className="progress-track h-2">
-                <motion.div
-                  initial={false}
-                  animate={{ scaleX: waterPct }}
-                  transition={{ duration: 0.36, ease: SILK_EASE }}
-                  className="progress-fill bg-[#e8b86d]"
-                  style={{ opacity: 0.72 }}
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                {[250, 500].map((amt) => (
-                  <motion.button
-                    key={amt}
-                    whileTap={TAP_SCALE}
-                    onClick={() => addWater(amt, selectedDate)}
-                    className="micro-pill px-4 py-1.5 text-[13px] font-medium tabular-nums"
-                  >
-                    +{amt}
-                  </motion.button>
-                ))}
+
+                <p className="text-[15px] xl:text-[16px] font-medium text-[#f3f1ec] tabular-nums leading-tight whitespace-nowrap">
+                  {displayWaterCompact(metric.waterMl, data.settings.waterTargetMl, data.settings.unitSystem)}
+                </p>
+
+                <div className="progress-track h-[7px] bg-white/[0.11]">
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleX: waterPct }}
+                    transition={{ duration: 0.42, ease: SILK_EASE }}
+                    className="progress-fill"
+                    style={{
+                      background: 'linear-gradient(90deg, #5d97b6 0%, #6ba9ca 100%)',
+                    }}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-0.5">
+                  {[250, 500].map((amt) => (
+                    <motion.button
+                      key={amt}
+                      whileTap={TAP_SCALE}
+                      onClick={() => addWater(amt, selectedDate)}
+                      className="fuel-pill flex items-center justify-center py-1.5 text-[12.5px] font-medium tabular-nums"
+                    >
+                      +{amt}
+                    </motion.button>
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-[15px]">
-                <span className="text-[#f3f1ec]">Protein</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-[13.5px] text-[#a3a097] tabular-nums">
+            {/* Subtle hairline divider */}
+            <div className="h-px w-full bg-white/[0.08]" />
+
+            {/* Protein section */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[14px] text-[#a3a097]">Protein</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[14.5px] font-medium text-[#f3f1ec] tabular-nums">
                     {metric.proteinG} / {data.settings.proteinTargetG} g
                   </span>
                   {metric.proteinG > 0 && (
@@ -642,27 +655,31 @@ export function TodayView() {
                       whileTap={TAP_SCALE}
                       onClick={() => undoProtein(selectedDate)}
                       title="Undo protein"
-                      className="text-[#a3a097] hover:text-[#f3f1ec]"
+                      className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors"
                     >
-                      <Undo2 className="h-3.5 w-3.5" />
+                      <Undo2 className="h-3 w-3" />
                     </motion.button>
                   )}
                   <motion.button
                     whileTap={TAP_SCALE}
                     onClick={() => setShowMealInput((v) => !v)}
                     title="Custom meal"
-                    className="text-[#a3a097] hover:text-[#f3f1ec]"
+                    className="text-[#f3f1ec]/80 hover:text-[#f3f1ec] transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </motion.button>
                 </div>
               </div>
-              <div className="progress-track h-2">
+
+              <div className="progress-track h-[7px] bg-white/[0.11]">
                 <motion.div
                   initial={false}
                   animate={{ scaleX: proteinPct }}
-                  transition={{ duration: 0.36, ease: SILK_EASE }}
-                  className="progress-fill bg-[#e8b86d]"
+                  transition={{ duration: 0.42, ease: SILK_EASE }}
+                  className="progress-fill"
+                  style={{
+                    background: 'linear-gradient(90deg, #e5c394 0%, #c6b88e 48%, #6fa98c 100%)',
+                  }}
                 />
               </div>
 
@@ -678,7 +695,7 @@ export function TodayView() {
                       setShowMealInput(false);
                     }
                   }}
-                  className="flex items-center gap-1.5"
+                  className="flex items-center gap-1.5 pt-0.5"
                 >
                   <input
                     type="number"
@@ -699,13 +716,13 @@ export function TodayView() {
                   </motion.button>
                 </form>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-3 gap-2 pt-0.5">
                   {[10, 20, 30].map((g) => (
                     <motion.button
                       key={g}
                       whileTap={TAP_SCALE}
                       onClick={() => addProtein(g, 'Quick add', selectedDate)}
-                      className="micro-pill px-4 py-1.5 text-[13px] font-medium tabular-nums"
+                      className="fuel-pill flex items-center justify-center py-1.5 text-[12.5px] font-medium tabular-nums"
                     >
                       +{g}
                     </motion.button>
