@@ -283,6 +283,8 @@ export function TodayView() {
     toggleHabit,
     addWater,
     undoWater,
+    addCalories,
+    undoCalories,
     addProtein,
     undoProtein,
     focusTimer,
@@ -294,6 +296,8 @@ export function TodayView() {
   const [showMealInput, setShowMealInput] = useState(false);
   const [mealGrams, setMealGrams] = useState('');
   const [mealLabel, setMealLabel] = useState('');
+  const [showCalInput, setShowCalInput] = useState(false);
+  const [calInput, setCalInput] = useState('');
 
   const stableAddTasks = useCallback(addTasks, [addTasks]);
   const stableDeleteTask = useCallback(deleteTask, [deleteTask]);
@@ -385,6 +389,8 @@ export function TodayView() {
 
   const metric = getDailyMetric(selectedDate);
   const waterPct = Math.min(1, data.settings.waterTargetMl > 0 ? metric.waterMl / data.settings.waterTargetMl : 0);
+  const calorieGoal = data.settings.calorieGoal > 0 ? data.settings.calorieGoal : 2500;
+  const caloriePct = Math.min(1, metric.calories / calorieGoal);
   const proteinPct = Math.min(1, data.settings.proteinTargetG > 0 ? metric.proteinG / data.settings.proteinTargetG : 0);
   const habitsDoneCount = useMemo(
     () => data.habits.filter((h) => isHabitDone(h.id, selectedDate)).length,
@@ -578,39 +584,40 @@ export function TodayView() {
           </div>
         </motion.div>
 
-        {/* 3. FUEL — Frosted glass water tumbler + steel-blue & champagne-emerald progress */}
+        {/* 3. FUEL — Frosted glass water tumbler + Calories + Protein (Lean bulk) */}
         <motion.div
           whileHover={CARD_HOVER}
-          className="glass-card rounded-[22px] p-6 flex flex-col justify-between min-h-[328px]"
+          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[328px]"
         >
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between mb-2">
             <h2 className="text-[17px] font-medium text-[#f3f1ec]">Fuel</h2>
-            <span className="text-[13px] text-[#a3a097]">Daily targets</span>
+            <span className="text-[13px] text-[#a3a097]">Lean bulk</span>
           </div>
 
-          <div className="my-auto space-y-5 py-2">
+          <div className="flex-1 flex flex-col justify-center space-y-3.5 py-1">
             {/* Water 2-column row */}
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-2.5 xl:gap-3.5">
               <WaterGlass currentMl={metric.waterMl} targetMl={data.settings.waterTargetMl} />
 
               <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] text-[#a3a097]">Water</span>
-                  {metric.waterMl > 0 && (
-                    <motion.button
-                      whileTap={TAP_SCALE}
-                      onClick={() => undoWater(selectedDate)}
-                      title="Undo water"
-                      className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors"
-                    >
-                      <Undo2 className="h-3.5 w-3.5" />
-                    </motion.button>
-                  )}
+                <div className="flex items-center justify-between gap-1">
+                  <div className="flex items-center gap-1 min-w-0">
+                    <span className="text-[12.5px] xl:text-[13px] text-[#a3a097]">Water</span>
+                    {metric.waterMl > 0 && (
+                      <motion.button
+                        whileTap={TAP_SCALE}
+                        onClick={() => undoWater(selectedDate)}
+                        title="Undo water"
+                        className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors shrink-0"
+                      >
+                        <Undo2 className="h-3 w-3" />
+                      </motion.button>
+                    )}
+                  </div>
+                  <span className="text-[12px] xl:text-[13px] font-medium text-[#f3f1ec] tabular-nums whitespace-nowrap">
+                    {displayWaterCompact(metric.waterMl, data.settings.waterTargetMl, data.settings.unitSystem)}
+                  </span>
                 </div>
-
-                <p className="text-[15px] xl:text-[16px] font-medium text-[#f3f1ec] tabular-nums leading-tight whitespace-nowrap">
-                  {displayWaterCompact(metric.waterMl, data.settings.waterTargetMl, data.settings.unitSystem)}
-                </p>
 
                 <div className="progress-track h-[7px] bg-white/[0.11]">
                   <motion.div
@@ -624,13 +631,13 @@ export function TodayView() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-0.5">
+                <div className="grid grid-cols-2 gap-2">
                   {[250, 500].map((amt) => (
                     <motion.button
                       key={amt}
                       whileTap={TAP_SCALE}
                       onClick={() => addWater(amt, selectedDate)}
-                      className="fuel-pill flex items-center justify-center py-1.5 text-[12.5px] font-medium tabular-nums"
+                      className="fuel-pill flex items-center justify-center py-1 text-[12px] font-medium tabular-nums"
                     >
                       +{amt}
                     </motion.button>
@@ -639,15 +646,99 @@ export function TodayView() {
               </div>
             </div>
 
-            {/* Subtle hairline divider */}
+            {/* Hairline divider */}
             <div className="h-px w-full bg-white/[0.08]" />
 
-            {/* Protein section */}
-            <div className="space-y-2.5">
+            {/* Calories row */}
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[14px] text-[#a3a097]">Protein</span>
+                <span className="text-[13.5px] text-[#a3a097]">Calories</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[14.5px] font-medium text-[#f3f1ec] tabular-nums">
+                  <span className="text-[12.5px] xl:text-[13.5px] font-medium text-[#f3f1ec] tabular-nums whitespace-nowrap">
+                    {metric.calories} / {calorieGoal} kcal
+                  </span>
+                  {metric.calories > 0 && (
+                    <motion.button
+                      whileTap={TAP_SCALE}
+                      onClick={() => undoCalories(selectedDate)}
+                      title="Undo calories"
+                      className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors"
+                    >
+                      <Undo2 className="h-3 w-3" />
+                    </motion.button>
+                  )}
+                  <motion.button
+                    whileTap={TAP_SCALE}
+                    onClick={() => setShowCalInput((v) => !v)}
+                    title="Custom calories"
+                    className="text-[#f3f1ec]/80 hover:text-[#f3f1ec] transition-colors"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </motion.button>
+                </div>
+              </div>
+
+              <div className="progress-track h-[7px] bg-white/[0.11]">
+                <motion.div
+                  initial={false}
+                  animate={{ scaleX: caloriePct }}
+                  transition={{ duration: 0.42, ease: SILK_EASE }}
+                  className="progress-fill"
+                  style={{
+                    background: '#e5c394',
+                  }}
+                />
+              </div>
+
+              {showCalInput ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = Number(calInput);
+                    if (v > 0) {
+                      addCalories(Math.round(v), selectedDate);
+                      setCalInput('');
+                      setShowCalInput(false);
+                    }
+                  }}
+                  className="flex items-center gap-1.5"
+                >
+                  <input
+                    type="number"
+                    value={calInput}
+                    onChange={(e) => setCalInput(e.target.value)}
+                    placeholder="kcal"
+                    className="min-w-0 flex-1 rounded-full bg-black/45 border border-white/15 px-3 py-1 text-xs text-[#f3f1ec] tabular-nums focus:outline-none"
+                  />
+                  <motion.button whileTap={TAP_SCALE} type="submit" className="pill-white px-3 py-1 text-xs">
+                    Add
+                  </motion.button>
+                </form>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  {[200, 400, 600].map((kcal) => (
+                    <motion.button
+                      key={kcal}
+                      whileTap={TAP_SCALE}
+                      onClick={() => addCalories(kcal, selectedDate)}
+                      className="fuel-pill flex items-center justify-center py-1 text-[12px] font-medium tabular-nums"
+                    >
+                      +{kcal}
+                    </motion.button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Hairline divider */}
+            <div className="h-px w-full bg-white/[0.08]" />
+
+            {/* Protein row */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13.5px] text-[#a3a097]">Protein</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[12.5px] xl:text-[13.5px] font-medium text-[#f3f1ec] tabular-nums whitespace-nowrap">
                     {metric.proteinG} / {data.settings.proteinTargetG} g
                   </span>
                   {metric.proteinG > 0 && (
@@ -695,34 +786,34 @@ export function TodayView() {
                       setShowMealInput(false);
                     }
                   }}
-                  className="flex items-center gap-1.5 pt-0.5"
+                  className="flex items-center gap-1.5"
                 >
                   <input
                     type="number"
                     value={mealGrams}
                     onChange={(e) => setMealGrams(e.target.value)}
                     placeholder="g"
-                    className="w-14 rounded-full bg-black/45 border border-white/15 px-2.5 py-1.5 text-xs text-[#f3f1ec] tabular-nums focus:outline-none"
+                    className="w-14 rounded-full bg-black/45 border border-white/15 px-2.5 py-1 text-xs text-[#f3f1ec] tabular-nums focus:outline-none"
                   />
                   <input
                     type="text"
                     value={mealLabel}
                     onChange={(e) => setMealLabel(e.target.value)}
                     placeholder="Meal"
-                    className="min-w-0 flex-1 rounded-full bg-black/45 border border-white/15 px-3 py-1.5 text-xs text-[#f3f1ec] focus:outline-none"
+                    className="min-w-0 flex-1 rounded-full bg-black/45 border border-white/15 px-3 py-1 text-xs text-[#f3f1ec] focus:outline-none"
                   />
-                  <motion.button whileTap={TAP_SCALE} type="submit" className="pill-white px-3 py-1.5 text-xs">
+                  <motion.button whileTap={TAP_SCALE} type="submit" className="pill-white px-3 py-1 text-xs">
                     Add
                   </motion.button>
                 </form>
               ) : (
-                <div className="grid grid-cols-3 gap-2 pt-0.5">
+                <div className="grid grid-cols-3 gap-2">
                   {[10, 20, 30].map((g) => (
                     <motion.button
                       key={g}
                       whileTap={TAP_SCALE}
                       onClick={() => addProtein(g, 'Quick add', selectedDate)}
-                      className="fuel-pill flex items-center justify-center py-1.5 text-[12.5px] font-medium tabular-nums"
+                      className="fuel-pill flex items-center justify-center py-1 text-[12px] font-medium tabular-nums"
                     >
                       +{g}
                     </motion.button>

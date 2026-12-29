@@ -40,7 +40,7 @@ export function displayWaterCompact(ml: number, targetMl: number, unit: UnitSyst
   if (unit === 'imperial') {
     return `${Math.round(ml * ML_TO_OZ)} / ${Math.round(targetMl * ML_TO_OZ)} oz`;
   }
-  return `${ml} of ${targetMl} ml`;
+  return `${ml} / ${targetMl} ml`;
 }
 
 export function displayWaterLiters(ml: number, unit: UnitSystem): string {

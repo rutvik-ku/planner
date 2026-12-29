@@ -126,6 +126,16 @@ export function SettingsView() {
             />
           </div>
           <div>
+            <label className="text-xs text-[#a3a097]">Calorie goal (kcal)</label>
+            <input
+              type="number"
+              step="50"
+              value={s.calorieGoal}
+              onChange={(e) => updateSettings({ calorieGoal: Math.max(800, Number(e.target.value) || 2500) })}
+              className="mt-1.5 w-full rounded-xl bg-black/35 border border-white/12 px-3 py-2 text-sm text-[#f3f1ec] tabular-nums focus:border-white/25 focus:outline-none"
+            />
+          </div>
+          <div>
             <label className="text-xs text-[#a3a097]">Protein target (g)</label>
             <input
               type="number"

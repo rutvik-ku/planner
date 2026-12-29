@@ -55,6 +55,32 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
     return jsonResponse({ ok: true });
   }
 
+  if (action === 'calories_add') {
+    const amountKcal = Number(body.amountKcal ?? 0);
+    await db
+      .prepare(
+        `INSERT INTO daily_metrics (date, water_ml, calories, protein_g, updated_at)
+         VALUES (?, 0, MAX(0, ?), 0, datetime('now'))
+         ON CONFLICT(date) DO UPDATE SET calories = MAX(0, calories + ?), updated_at = datetime('now')`
+      )
+      .bind(date, amountKcal, amountKcal)
+      .run();
+    return jsonResponse({ ok: true });
+  }
+
+  if (action === 'calories_set') {
+    const calories = Math.max(0, Number(body.calories ?? 0));
+    await db
+      .prepare(
+        `INSERT INTO daily_metrics (date, water_ml, calories, protein_g, updated_at)
+         VALUES (?, 0, ?, 0, datetime('now'))
+         ON CONFLICT(date) DO UPDATE SET calories = ?, updated_at = datetime('now')`
+      )
+      .bind(date, calories, calories)
+      .run();
+    return jsonResponse({ ok: true });
+  }
+
   if (action === 'protein_add') {
     const amountG = Number(body.amountG ?? 0);
     const label = String(body.label ?? 'Quick add');

@@ -25,7 +25,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
     db
       .prepare(
         `UPDATE settings SET name=?, current_weight_kg=?, height_label=?, height_cm=?, body_fat_pct=?,
-         fitness_goal=?, unit_system=?, water_target_ml=?, protein_target_g=?, rollover_unskippables=?,
+         fitness_goal=?, unit_system=?, water_target_ml=?, calorie_goal=?, protein_target_g=?, rollover_unskippables=?,
          aurora_intensity=?, passcode_hash=?, updated_at=datetime('now') WHERE id = 1`
       )
       .bind(
@@ -37,6 +37,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
         String(s.fitnessGoal ?? ''),
         s.unitSystem === 'imperial' ? 'imperial' : 'metric',
         Number(s.waterTargetMl ?? 2500),
+        Number(s.calorieGoal ?? 2500),
         Number(s.proteinTargetG ?? 100),
         fromBool(s.rolloverUnskippables ?? true),
         Number(s.auroraIntensity ?? 75),
@@ -190,8 +191,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   for (const dm of arr('dailyMetrics')) {
     stmts.push(
       db
-        .prepare('INSERT INTO daily_metrics (date, water_ml, protein_g, weight_kg, notes) VALUES (?,?,?,?,?)')
-        .bind(dm.date, Number(dm.waterMl ?? 0), Number(dm.proteinG ?? 0), dm.weightKg ?? null, String(dm.notes ?? ''))
+        .prepare('INSERT INTO daily_metrics (date, water_ml, calories, protein_g, weight_kg, notes) VALUES (?,?,?,?,?,?)')
+        .bind(
+          dm.date,
+          Number(dm.waterMl ?? 0),
+          Number(dm.calories ?? 0),
+          Number(dm.proteinG ?? 0),
+          dm.weightKg ?? null,
+          String(dm.notes ?? '')
+        )
     );
   }
   for (const wl of arr('waterLogs')) {

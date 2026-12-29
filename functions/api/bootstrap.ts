@@ -80,6 +80,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
     fitnessGoal: String(settingsRow?.fitness_goal ?? 'Lean Bulk — Build muscle & bigger chest while staying lean'),
     unitSystem: (settingsRow?.unit_system === 'imperial' ? 'imperial' : 'metric') as 'metric' | 'imperial',
     waterTargetMl: Number(settingsRow?.water_target_ml ?? 2500),
+    calorieGoal: Number(settingsRow?.calorie_goal ?? 2500),
     proteinTargetG: Number(settingsRow?.protein_target_g ?? 100),
     rolloverUnskippables: toBool(settingsRow?.rollover_unskippables ?? 1),
     auroraIntensity: Number(settingsRow?.aurora_intensity ?? 75),
@@ -193,6 +194,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
     dailyMetrics: rowsOf(dailyMetricsRes).map((m) => ({
       date: m.date,
       waterMl: Number(m.water_ml ?? 0),
+      calories: Number(m.calories ?? 0),
       proteinG: Number(m.protein_g ?? 0),
       weightKg: m.weight_kg === null ? null : Number(m.weight_kg),
       notes: String(m.notes ?? ''),

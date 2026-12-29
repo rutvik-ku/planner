@@ -42,6 +42,7 @@ export interface Settings {
   fitnessGoal: string;
   unitSystem: UnitSystem;
   waterTargetMl: number;
+  calorieGoal: number;
   proteinTargetG: number;
   rolloverUnskippables: boolean;
   auroraIntensity: number; // 0-100
@@ -157,6 +158,7 @@ export interface WorkoutSet {
 export interface DailyMetric {
   date: string;
   waterMl: number;
+  calories: number;
   proteinG: number;
   weightKg: number | null;
   notes: string;

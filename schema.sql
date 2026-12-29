@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS settings (
   fitness_goal TEXT NOT NULL DEFAULT 'Lean Bulk — Build muscle & bigger chest while staying lean',
   unit_system TEXT NOT NULL DEFAULT 'metric' CHECK (unit_system IN ('metric', 'imperial')),
   water_target_ml INTEGER NOT NULL DEFAULT 2500,
+  calorie_goal INTEGER NOT NULL DEFAULT 2500,
   protein_target_g INTEGER NOT NULL DEFAULT 100,
   rollover_unskippables INTEGER NOT NULL DEFAULT 1,
   aurora_intensity INTEGER NOT NULL DEFAULT 75,
@@ -155,6 +156,7 @@ CREATE INDEX IF NOT EXISTS idx_workout_sets_exercise ON workout_sets(exercise_na
 CREATE TABLE IF NOT EXISTS daily_metrics (
   date TEXT PRIMARY KEY,
   water_ml INTEGER NOT NULL DEFAULT 0,
+  calories INTEGER NOT NULL DEFAULT 0,
   protein_g INTEGER NOT NULL DEFAULT 0,
   weight_kg REAL,
   notes TEXT NOT NULL DEFAULT '',

@@ -103,6 +103,9 @@ interface AppContextValue {
   addWater: (amountMl: number, dateKey?: string) => void;
   undoWater: (dateKey?: string) => void;
   setWater: (waterMl: number, dateKey?: string) => void;
+  addCalories: (amountKcal: number, dateKey?: string) => void;
+  undoCalories: (dateKey?: string) => void;
+  setCalories: (calories: number, dateKey?: string) => void;
   addProtein: (amountG: number, label?: string, dateKey?: string) => void;
   undoProtein: (dateKey?: string) => void;
   setProtein: (proteinG: number, dateKey?: string) => void;
@@ -235,7 +238,22 @@ function ensureDailyState(snapshot: AppDataSnapshot, todayKey: string): AppDataS
     tasks = [...tasks, ...missingRecurring];
   }
 
-  return changed ? { ...snapshot, tasks, workoutDays, workoutExercises } : snapshot;
+  // Ensure calorieGoal & dailyMetrics.calories exist on migrated caches
+  let settings = snapshot.settings;
+  if (typeof settings.calorieGoal !== 'number' || Number.isNaN(settings.calorieGoal)) {
+    settings = { ...settings, calorieGoal: 2500 };
+    changed = true;
+  }
+  let dailyMetrics = snapshot.dailyMetrics;
+  if (dailyMetrics.some((m) => typeof m.calories !== 'number' || Number.isNaN(m.calories))) {
+    dailyMetrics = dailyMetrics.map((m) => ({
+      ...m,
+      calories: typeof m.calories === 'number' && !Number.isNaN(m.calories) ? m.calories : 0,
+    }));
+    changed = true;
+  }
+
+  return changed ? { ...snapshot, settings, tasks, dailyMetrics, workoutDays, workoutExercises } : snapshot;
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -290,6 +308,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const restSoundRef = useRef(restTimer.soundEnabled);
   restSoundRef.current = restTimer.soundEnabled;
+
+  const calorieUndoRef = useRef<Record<string, number[]>>({});
 
   const dataRef = useRef(data);
   dataRef.current = data;
@@ -442,15 +462,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Helpers
   const getDailyMetric = useCallback(
     (dateKey: string): DailyMetric => {
-      return (
-        data.dailyMetrics.find((m) => m.date === dateKey) ?? {
-          date: dateKey,
-          waterMl: 0,
-          proteinG: 0,
-          weightKg: null,
-          notes: '',
-        }
-      );
+      const found = data.dailyMetrics.find((m) => m.date === dateKey);
+      if (found) {
+        return {
+          ...found,
+          calories: typeof found.calories === 'number' ? found.calories : 0,
+        };
+      }
+      return {
+        date: dateKey,
+        waterMl: 0,
+        calories: 0,
+        proteinG: 0,
+        weightKg: null,
+        notes: '',
+      };
     },
     [data.dailyMetrics]
   );
@@ -831,7 +857,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ? prev.dailyMetrics.map((m) =>
               m.date === dateKey ? { ...m, waterMl: Math.max(0, m.waterMl + amountMl) } : m
             )
-          : [...prev.dailyMetrics, { date: dateKey, waterMl: Math.max(0, amountMl), proteinG: 0, weightKg: null, notes: '' }];
+          : [...prev.dailyMetrics, { date: dateKey, waterMl: Math.max(0, amountMl), calories: 0, proteinG: 0, weightKg: null, notes: '' }];
         return {
           ...prev,
           dailyMetrics,
@@ -868,10 +894,60 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const existing = prev.dailyMetrics.find((m) => m.date === dateKey);
         const dailyMetrics = existing
           ? prev.dailyMetrics.map((m) => (m.date === dateKey ? { ...m, waterMl: safe } : m))
-          : [...prev.dailyMetrics, { date: dateKey, waterMl: safe, proteinG: 0, weightKg: null, notes: '' }];
+          : [...prev.dailyMetrics, { date: dateKey, waterMl: safe, calories: 0, proteinG: 0, weightKg: null, notes: '' }];
         return { ...prev, dailyMetrics };
       });
       void syncCall('/api/metrics', 'POST', { action: 'water_set', date: dateKey, waterMl: safe });
+    },
+    [selectedDate, syncCall]
+  );
+
+  const addCalories = useCallback(
+    (amountKcal: number, dateKey: string = selectedDate) => {
+      const stack = calorieUndoRef.current[dateKey] ?? [];
+      calorieUndoRef.current[dateKey] = [amountKcal, ...stack].slice(0, 20);
+      setData((prev) => {
+        const existing = prev.dailyMetrics.find((m) => m.date === dateKey);
+        const dailyMetrics = existing
+          ? prev.dailyMetrics.map((m) =>
+              m.date === dateKey ? { ...m, calories: Math.max(0, (m.calories ?? 0) + amountKcal) } : m
+            )
+          : [...prev.dailyMetrics, { date: dateKey, waterMl: 0, calories: Math.max(0, amountKcal), proteinG: 0, weightKg: null, notes: '' }];
+        return { ...prev, dailyMetrics };
+      });
+      void syncCall('/api/metrics', 'POST', { action: 'calories_add', date: dateKey, amountKcal });
+    },
+    [selectedDate, syncCall]
+  );
+
+  const undoCalories = useCallback(
+    (dateKey: string = selectedDate) => {
+      const stack = calorieUndoRef.current[dateKey] ?? [];
+      const last = stack[0];
+      const existing = dataRef.current.dailyMetrics.find((m) => m.date === dateKey);
+      const currentVal = existing?.calories ?? 0;
+      const nextVal = last ? Math.max(0, currentVal - last) : Math.max(0, currentVal - 200);
+      calorieUndoRef.current[dateKey] = stack.slice(1);
+      setData((prev) => ({
+        ...prev,
+        dailyMetrics: prev.dailyMetrics.map((m) => (m.date === dateKey ? { ...m, calories: nextVal } : m)),
+      }));
+      void syncCall('/api/metrics', 'POST', { action: 'calories_set', date: dateKey, calories: nextVal });
+    },
+    [selectedDate, syncCall]
+  );
+
+  const setCalories = useCallback(
+    (calories: number, dateKey: string = selectedDate) => {
+      const safe = Math.max(0, calories);
+      setData((prev) => {
+        const existing = prev.dailyMetrics.find((m) => m.date === dateKey);
+        const dailyMetrics = existing
+          ? prev.dailyMetrics.map((m) => (m.date === dateKey ? { ...m, calories: safe } : m))
+          : [...prev.dailyMetrics, { date: dateKey, waterMl: 0, calories: safe, proteinG: 0, weightKg: null, notes: '' }];
+        return { ...prev, dailyMetrics };
+      });
+      void syncCall('/api/metrics', 'POST', { action: 'calories_set', date: dateKey, calories: safe });
     },
     [selectedDate, syncCall]
   );
@@ -884,7 +960,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const nextTotal = Math.max(0, (existing?.proteinG ?? 0) + amountG);
         const dailyMetrics = existing
           ? prev.dailyMetrics.map((m) => (m.date === dateKey ? { ...m, proteinG: nextTotal } : m))
-          : [...prev.dailyMetrics, { date: dateKey, waterMl: 0, proteinG: nextTotal, weightKg: null, notes: '' }];
+          : [...prev.dailyMetrics, { date: dateKey, waterMl: 0, calories: 0, proteinG: nextTotal, weightKg: null, notes: '' }];
 
         // Auto-check "Hit 100g protein" habit if target reached!
         let habitLogs = prev.habitLogs;
@@ -934,7 +1010,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const existing = prev.dailyMetrics.find((m) => m.date === dateKey);
         const dailyMetrics = existing
           ? prev.dailyMetrics.map((m) => (m.date === dateKey ? { ...m, proteinG: safe } : m))
-          : [...prev.dailyMetrics, { date: dateKey, waterMl: 0, proteinG: safe, weightKg: null, notes: '' }];
+          : [...prev.dailyMetrics, { date: dateKey, waterMl: 0, calories: 0, proteinG: safe, weightKg: null, notes: '' }];
         return { ...prev, dailyMetrics };
       });
       void syncCall('/api/metrics', 'POST', { action: 'protein_set', date: dateKey, proteinG: safe });
@@ -1393,6 +1469,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addWater,
     undoWater,
     setWater,
+    addCalories,
+    undoCalories,
+    setCalories,
     addProtein,
     undoProtein,
     setProtein,

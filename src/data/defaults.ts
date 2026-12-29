@@ -313,6 +313,7 @@ export function createCleanSnapshot(todayKey: string = toDateKey(new Date())): A
       fitnessGoal: 'Lean Bulk — Build muscle & bigger chest while staying lean',
       unitSystem: 'metric',
       waterTargetMl: 2500,
+      calorieGoal: 2500,
       proteinTargetG: 100,
       rolloverUnskippables: true,
       auroraIntensity: 90,
@@ -471,8 +472,8 @@ export function createDemoSnapshot(todayKey: string = toDateKey(new Date())): Ap
       { id: 'wset-d6', sessionId: 'ws-demo-prev', exerciseId: 'ex-mon-5', exerciseName: 'Cable Triceps Pushdown', date: d(-1), setNumber: 1, weightKg: 15, reps: 15, completed: true, isPr: true, muscleGroups: { triceps: 1 }, completedAt: `${d(-1)}T18:48:00` },
     ],
     dailyMetrics: [
-      { date: d(-2), waterMl: 2500, proteinG: 102, weightKg: 54.0, notes: '' },
-      { date: d(-1), waterMl: 2250, proteinG: 98, weightKg: 54.1, notes: '' },
+      { date: d(-2), waterMl: 2500, calories: 2540, proteinG: 102, weightKg: 54.0, notes: '' },
+      { date: d(-1), waterMl: 2250, calories: 2420, proteinG: 98, weightKg: 54.1, notes: '' },
     ],
     weightLogs: [
       { id: 'wt-d1', date: d(-28), weightKg: 53.5, bodyFatPct: 9.1, notes: 'Starting baseline' },

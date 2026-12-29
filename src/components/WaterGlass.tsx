@@ -30,7 +30,7 @@ export function WaterGlass({ currentMl, targetMl }: WaterGlassProps) {
 
   return (
     <div
-      className="relative h-[82px] w-[62px] shrink-0 select-none"
+      className="relative h-[76px] w-[58px] shrink-0 select-none"
       aria-label={`Water glass ${Math.round(pct * 100)}% full`}
     >
       <svg viewBox="0 0 80 104" className="h-full w-full overflow-visible">
