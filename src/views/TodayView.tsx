@@ -221,7 +221,7 @@ const HorizonStrip = memo(function HorizonStrip({
   const horizonDays = useMemo(() => getHorizonDays(todayKey, 14), [todayKey]);
 
   return (
-    <section className="shrink-0 mt-3 flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+    <section className="shrink-0 mt-2 flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
       {horizonDays.map((dk) => {
         const dObj = parseDateKey(dk);
         const dayNum = dObj.getDate();
@@ -273,14 +273,11 @@ export function TodayView() {
     setSelectedDate,
     setActiveView,
     getDailyMetric,
-    getHabitStreak,
-    isHabitDone,
     getWorkoutDayForDate,
     getScheduledMusclesForDate,
     addTasks,
     toggleTask,
     deleteTask,
-    toggleHabit,
     addWater,
     undoWater,
     addCalories,
@@ -392,17 +389,13 @@ export function TodayView() {
   const calorieGoal = data.settings.calorieGoal > 0 ? data.settings.calorieGoal : 2500;
   const caloriePct = Math.min(1, metric.calories / calorieGoal);
   const proteinPct = Math.min(1, data.settings.proteinTargetG > 0 ? metric.proteinG / data.settings.proteinTargetG : 0);
-  const habitsDoneCount = useMemo(
-    () => data.habits.filter((h) => isHabitDone(h.id, selectedDate)).length,
-    [data.habits, isHabitDone, selectedDate]
-  );
 
   const greeting = getGreeting(now);
   const longDateLabel = formatLongDate(selectedDate);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] xl:w-[92%] flex-col md:min-h-[calc(100svh-3rem)] pb-24 md:pb-4">
-      <header className="shrink-0 w-full space-y-4">
+    <div className="mx-auto flex w-full max-w-[1440px] xl:w-[92%] flex-col md:min-h-[calc(100svh-2.5rem)] pb-24 md:pb-2">
+      <header className="shrink-0 w-full space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="text-[13.5px] text-[#a3a097] flex items-center gap-2.5">
@@ -416,7 +409,7 @@ export function TodayView() {
                 </button>
               )}
             </p>
-            <h1 className="mt-1 text-3xl sm:text-[44px] font-medium leading-tight tracking-[-0.025em] text-[#f3f1ec]">
+            <h1 className="mt-0.5 text-3xl sm:text-[40px] font-medium leading-tight tracking-[-0.025em] text-[#f3f1ec]">
               {greeting}, {data.settings.name}
             </h1>
           </div>
@@ -431,31 +424,31 @@ export function TodayView() {
       </header>
 
       {/* Open center breathing room for twilight mountains & lake */}
-      <div className="h-[160px] sm:h-[200px] md:h-auto md:flex-1 md:min-h-[180px] pointer-events-none" aria-hidden="true" />
+      <div className="h-[140px] sm:h-[170px] md:h-auto md:flex-1 md:min-h-[120px] pointer-events-none" aria-hidden="true" />
 
-      {/* 4 Scaled-up warm glass cards with GPU hover lift & tactile taps */}
-      <section className="shrink-0 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-        {/* 1. TODAY */}
+      {/* 3 Spacious warm glass cards (Today, Workout, Fuel) */}
+      <section className="shrink-0 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+        {/* 1. TODAY (+ inline mini Focus launcher) */}
         <motion.div
           whileHover={CARD_HOVER}
-          className="glass-card rounded-[22px] p-6 flex flex-col justify-between min-h-[328px]"
+          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px]"
         >
-          <div>
-            <div className="flex items-baseline justify-between mb-4">
+          <div className="flex-1 flex flex-col">
+            <div className="flex items-baseline justify-between mb-3">
               <h2 className="text-[17px] font-medium text-[#f3f1ec]">Today</h2>
               <span className="text-[13px] text-[#a3a097] tabular-nums">
                 {doneCount} of {dayTasks.length}
               </span>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {visibleTasks.length === 0 ? (
-                <p className="py-8 text-[15px] text-[#a3a097]">Nothing scheduled yet.</p>
+                <p className="py-6 text-[15px] text-[#a3a097]">Nothing scheduled yet.</p>
               ) : (
                 visibleTasks.map((task, idx) => (
                   <div key={task.id}>
                     {nowInsertIndex === idx && (
-                      <div className="my-2 flex items-center gap-2">
+                      <div className="my-1.5 flex items-center gap-2">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#e8b86d]" />
                         <div className="h-px flex-1 bg-[#e8b86d]/55" />
                         <span className="text-[11.5px] text-[#e8b86d] tabular-nums">
@@ -502,7 +495,7 @@ export function TodayView() {
               )}
 
               {isViewingToday && nowInsertIndex === -1 && visibleTasks.length > 0 && (
-                <div className="mt-2.5 flex items-center gap-2 px-1.5">
+                <div className="mt-2 flex items-center gap-2 px-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#e8b86d]" />
                   <div className="h-px flex-1 bg-[#e8b86d]/50" />
                   <span className="text-[11.5px] text-[#e8b86d] tabular-nums">
@@ -511,9 +504,57 @@ export function TodayView() {
                 </div>
               )}
             </div>
+
+            {/* Slim mini Focus launcher tucked neatly right above footer divider */}
+            <div className="mt-auto pt-3">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+                <motion.button
+                  whileTap={TAP_SCALE}
+                  onClick={toggleFocusTimer}
+                  className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#f3f1ec] hover:text-[#e8b86d] transition-colors tabular-nums"
+                >
+                  {focusTimer.running ? (
+                    <Pause className="h-3.5 w-3.5 text-[#e8b86d] fill-current" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 text-[#e8b86d] fill-current" />
+                  )}
+                  <span>
+                    {focusTimer.running || focusTimer.remainingSec < focusTimer.durationMin * 60
+                      ? formatCountdown(focusTimer.remainingSec)
+                      : `Focus ${focusTimer.durationMin}m`}
+                  </span>
+                </motion.button>
+
+                <div className="flex items-center gap-1 text-[12px] tabular-nums">
+                  {[25, 50, 90].map((m) => (
+                    <motion.button
+                      key={m}
+                      whileTap={TAP_SCALE}
+                      onClick={() => setFocusDuration(m)}
+                      className={`rounded-full px-2.5 py-0.5 transition-colors ${
+                        focusTimer.durationMin === m
+                          ? 'bg-white/[0.12] text-[#f3f1ec]'
+                          : 'text-[#a3a097] hover:text-[#f3f1ec]'
+                      }`}
+                    >
+                      {m}
+                    </motion.button>
+                  ))}
+                  {focusTimer.remainingSec < focusTimer.durationMin * 60 && (
+                    <button
+                      onClick={() => setFocusDuration(focusTimer.durationMin)}
+                      title="Reset focus timer"
+                      className="text-[#a3a097] hover:text-[#f3f1ec] ml-0.5"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between text-[13px]">
+          <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between text-[13px]">
             {hiddenCount > 0 || showAllTasks ? (
               <button
                 onClick={() => setShowAllTasks((v) => !v)}
@@ -536,7 +577,7 @@ export function TodayView() {
         {/* 2. WORKOUT — Self-contained sculpted Front/Back muscle preview with 3D cursor tilt */}
         <motion.div
           whileHover={CARD_HOVER}
-          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[328px]"
+          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px]"
         >
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
@@ -587,7 +628,7 @@ export function TodayView() {
         {/* 3. FUEL — Frosted glass water tumbler + Calories + Protein (Lean bulk) */}
         <motion.div
           whileHover={CARD_HOVER}
-          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[328px]"
+          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px] sm:col-span-2 lg:col-span-1"
         >
           <div className="flex items-baseline justify-between mb-2">
             <h2 className="text-[17px] font-medium text-[#f3f1ec]">Fuel</h2>
@@ -819,106 +860,6 @@ export function TodayView() {
                     </motion.button>
                   ))}
                 </div>
-              )}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* 4. HABITS & FOCUS */}
-        <motion.div
-          whileHover={CARD_HOVER}
-          className="glass-card rounded-[22px] p-6 flex flex-col justify-between min-h-[328px]"
-        >
-          <div>
-            <div className="flex items-baseline justify-between mb-3.5">
-              <button
-                onClick={() => setActiveView('habits')}
-                className="text-[17px] font-medium text-[#f3f1ec] hover:text-white"
-              >
-                Habits
-              </button>
-              <span className="text-[13px] text-[#a3a097] tabular-nums">
-                {habitsDoneCount} of {data.habits.length}
-              </span>
-            </div>
-
-            <div className="space-y-1.5">
-              {data.habits.slice(0, 5).map((h) => {
-                const done = isHabitDone(h.id, selectedDate);
-                const streak = getHabitStreak(h.id, selectedDate);
-                return (
-                  <motion.button
-                    key={h.id}
-                    whileTap={{ scale: 0.985 }}
-                    onClick={() => toggleHabit(h.id, selectedDate)}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-left hover:bg-white/[0.045] transition-colors"
-                  >
-                    <motion.span
-                      animate={done ? { scale: [0.8, 1.12, 1] } : { scale: 1 }}
-                      transition={CHECK_SPRING}
-                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors ${
-                        done ? 'border-[#34d399] bg-[#34d399] text-[#05110c]' : 'border-white/28'
-                      }`}
-                    >
-                      {done && <Check className="h-3 w-3" strokeWidth={3} />}
-                    </motion.span>
-                    <span
-                      className={`min-w-0 flex-1 truncate text-[15px] ${
-                        done ? 'text-[#a3a097]/75' : 'text-[#f3f1ec]'
-                      }`}
-                    >
-                      {h.title}
-                    </span>
-                    <span className="shrink-0 text-[12px] text-[#a3a097] tabular-nums">
-                      {streak > 0 ? `${streak}d` : '—'}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between gap-2">
-            <motion.button
-              whileTap={TAP_SCALE}
-              onClick={toggleFocusTimer}
-              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#f3f1ec] hover:text-[#e8b86d] transition-colors tabular-nums"
-            >
-              {focusTimer.running ? (
-                <Pause className="h-4 w-4 text-[#e8b86d] fill-current" />
-              ) : (
-                <Play className="h-4 w-4 text-[#e8b86d] fill-current" />
-              )}
-              <span>
-                {focusTimer.running || focusTimer.remainingSec < focusTimer.durationMin * 60
-                  ? formatCountdown(focusTimer.remainingSec)
-                  : `Focus ${focusTimer.durationMin}m`}
-              </span>
-            </motion.button>
-
-            <div className="flex items-center gap-1 text-[12px] tabular-nums">
-              {[25, 50, 90].map((m) => (
-                <motion.button
-                  key={m}
-                  whileTap={TAP_SCALE}
-                  onClick={() => setFocusDuration(m)}
-                  className={`rounded-full px-2.5 py-0.5 transition-colors ${
-                    focusTimer.durationMin === m
-                      ? 'bg-white/[0.12] text-[#f3f1ec]'
-                      : 'text-[#a3a097] hover:text-[#f3f1ec]'
-                  }`}
-                >
-                  {m}
-                </motion.button>
-              ))}
-              {focusTimer.remainingSec < focusTimer.durationMin * 60 && (
-                <button
-                  onClick={() => setFocusDuration(focusTimer.durationMin)}
-                  title="Reset"
-                  className="text-[#a3a097] hover:text-[#f3f1ec] ml-0.5"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
               )}
             </div>
           </div>
