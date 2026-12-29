@@ -1,0 +1,12 @@
+name = "rutviks-2027-command-center"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"
+
+# Cloudflare D1 binding
+# After running: npx wrangler d1 create rutvik-planner-db
+# Replace database_id below with the real ID printed by Wrangler.
+# You also bind "DB" inside Cloudflare Pages -> Settings -> Functions -> D1 database bindings.
+[[d1_databases]]
+binding = "DB"
+database_name = "rutvik-planner-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
