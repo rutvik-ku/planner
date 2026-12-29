@@ -1,5 +1,5 @@
-// Rutvik's 2027 Command Center — Service Worker
-const CACHE_NAME = 'rutvik-2027-v4';
+// Lockin — Service Worker
+const CACHE_NAME = 'lockin-v5';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/background.png', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

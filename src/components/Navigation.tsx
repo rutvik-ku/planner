@@ -72,7 +72,7 @@ export const Navigation = memo(function Navigation() {
           <motion.button
             whileTap={{ scale: 0.94 }}
             onClick={() => handleSelect('today')}
-            title="Rutvik's 2027 Command Center"
+            title="Lockin"
             aria-label="Home"
             className="mb-3 flex h-10 w-10 items-center justify-center text-[#e8b86d] opacity-90 hover:opacity-100 transition-opacity"
           >
