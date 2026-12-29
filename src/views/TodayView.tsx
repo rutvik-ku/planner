@@ -27,7 +27,7 @@ import {
   relativeDateLabel,
   timeToMinutes,
 } from '../lib/date';
-import { CARD_HOVER, CHECK_SPRING, SILK_EASE, TAP_SCALE } from '../lib/motion';
+import { CARD_ENTRANCE, CARD_HOVER, CHECK_SPRING, DECK_STAGGER, SILK_EASE, TAP_SCALE } from '../lib/motion';
 import { parseNaturalTasks } from '../lib/nlp';
 import { displayWaterCompact } from '../lib/units';
 import type { MuscleGroup, ParsedTaskChip, Task, WorkoutSet } from '../types';
@@ -221,7 +221,12 @@ const HorizonStrip = memo(function HorizonStrip({
   const horizonDays = useMemo(() => getHorizonDays(todayKey, 14), [todayKey]);
 
   return (
-    <section className="shrink-0 mt-2 flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+    <motion.section
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.49, duration: 0.42, ease: SILK_EASE }}
+      className="shrink-0 mt-2 flex gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+    >
       {horizonDays.map((dk) => {
         const dObj = parseDateKey(dk);
         const dayNum = dObj.getDate();
@@ -236,11 +241,10 @@ const HorizonStrip = memo(function HorizonStrip({
             key={dk}
             whileTap={{ scale: 0.95 }}
             onClick={() => onSelectDate(dk)}
-            className={`flex min-w-[66px] flex-1 shrink-0 flex-col items-center rounded-xl px-2 py-1.5 transition-colors border ${
-              isSelected
+            className={`flex min-w-[66px] flex-1 shrink-0 flex-col items-center rounded-xl px-2 py-1.5 transition-colors border ${isSelected
                 ? 'border-[#e8b86d]/40 bg-[#0a0b0a]/75 text-[#f3f1ec]'
                 : 'border-transparent bg-transparent text-[#a3a097] hover:bg-white/[0.04] hover:text-[#f3f1ec]'
-            }`}
+              }`}
           >
             <span className={`text-[10.5px] ${isToday ? 'text-[#e8b86d] font-medium' : ''}`}>
               {isToday ? 'Today' : formatShortDay(dk)} {isJan1 ? 'Jan 1' : dayNum}
@@ -250,9 +254,8 @@ const HorizonStrip = memo(function HorizonStrip({
                 (_, i) => (
                   <span
                     key={i}
-                    className={`h-1 w-1 rounded-full ${
-                      tasksForDay.length === 0 ? 'bg-white/15' : i < doneTasks ? 'bg-[#34d399]' : 'bg-white/28'
-                    }`}
+                    className={`h-1 w-1 rounded-full ${tasksForDay.length === 0 ? 'bg-white/15' : i < doneTasks ? 'bg-[#34d399]' : 'bg-white/28'
+                      }`}
                   />
                 )
               )}
@@ -260,7 +263,7 @@ const HorizonStrip = memo(function HorizonStrip({
           </motion.button>
         );
       })}
-    </section>
+    </motion.section>
   );
 });
 
@@ -396,7 +399,12 @@ export function TodayView() {
   return (
     <div className="mx-auto flex w-full max-w-[1440px] xl:w-[92%] flex-col md:min-h-[calc(100svh-2.5rem)] pb-24 md:pb-2">
       <header className="shrink-0 w-full space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.06, duration: 0.46, ease: SILK_EASE }}
+          className="flex flex-wrap items-baseline justify-between gap-2"
+        >
           <div>
             <p className="text-[13.5px] text-[#a3a097] flex items-center gap-2.5">
               <span>{longDateLabel}</span>
@@ -413,23 +421,35 @@ export function TodayView() {
               {greeting}, {data.settings.name}
             </h1>
           </div>
-        </div>
+        </motion.div>
 
-        <PlannerInputBar
-          selectedDate={selectedDate}
-          todayKey={todayKey}
-          onAddTasks={stableAddTasks}
-          onDeleteTask={stableDeleteTask}
-        />
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.14, duration: 0.44, ease: SILK_EASE }}
+        >
+          <PlannerInputBar
+            selectedDate={selectedDate}
+            todayKey={todayKey}
+            onAddTasks={stableAddTasks}
+            onDeleteTask={stableDeleteTask}
+          />
+        </motion.div>
       </header>
 
       {/* Open center breathing room for twilight mountains & lake */}
       <div className="h-[140px] sm:h-[170px] md:h-auto md:flex-1 md:min-h-[120px] pointer-events-none" aria-hidden="true" />
 
       {/* 3 Spacious warm glass cards (Today, Workout, Fuel) */}
-      <section className="shrink-0 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+      <motion.section
+        variants={DECK_STAGGER}
+        initial="hidden"
+        animate="visible"
+        className="shrink-0 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch"
+      >
         {/* 1. TODAY (+ inline mini Focus launcher) */}
         <motion.div
+          variants={CARD_ENTRANCE}
           whileHover={CARD_HOVER}
           className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px]"
         >
@@ -464,11 +484,10 @@ export function TodayView() {
                       <motion.span
                         animate={task.completed ? { scale: [0.8, 1.12, 1] } : { scale: 1 }}
                         transition={CHECK_SPRING}
-                        className={`flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border transition-colors ${
-                          task.completed
+                        className={`flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border transition-colors ${task.completed
                             ? 'border-[#34d399] bg-[#34d399] text-[#05110c]'
                             : 'border-white/28 group-hover:border-white/50'
-                        }`}
+                          }`}
                       >
                         {task.completed && <Check className="h-3 w-3" strokeWidth={3} />}
                       </motion.span>
@@ -477,9 +496,8 @@ export function TodayView() {
                           <Lock className="h-3.5 w-3.5 shrink-0 text-[#e8b86d]" aria-label="Unskippable" />
                         )}
                         <span
-                          className={`strike-label truncate text-[15px] ${
-                            task.completed ? 'strike-label-done text-[#a3a097]/65' : 'text-[#f3f1ec]'
-                          }`}
+                          className={`strike-label truncate text-[15px] ${task.completed ? 'strike-label-done text-[#a3a097]/65' : 'text-[#f3f1ec]'
+                            }`}
                         >
                           {task.title}
                         </span>
@@ -531,11 +549,10 @@ export function TodayView() {
                       key={m}
                       whileTap={TAP_SCALE}
                       onClick={() => setFocusDuration(m)}
-                      className={`rounded-full px-2.5 py-0.5 transition-colors ${
-                        focusTimer.durationMin === m
+                      className={`rounded-full px-2.5 py-0.5 transition-colors ${focusTimer.durationMin === m
                           ? 'bg-white/[0.12] text-[#f3f1ec]'
                           : 'text-[#a3a097] hover:text-[#f3f1ec]'
-                      }`}
+                        }`}
                     >
                       {m}
                     </motion.button>
@@ -576,6 +593,7 @@ export function TodayView() {
 
         {/* 2. WORKOUT — Self-contained sculpted Front/Back muscle preview with 3D cursor tilt */}
         <motion.div
+          variants={CARD_ENTRANCE}
           whileHover={CARD_HOVER}
           className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px]"
         >
@@ -627,6 +645,7 @@ export function TodayView() {
 
         {/* 3. FUEL — Frosted glass water tumbler + Calories + Protein (Lean bulk) */}
         <motion.div
+          variants={CARD_ENTRANCE}
           whileHover={CARD_HOVER}
           className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px] sm:col-span-2 lg:col-span-1"
         >
@@ -864,7 +883,7 @@ export function TodayView() {
             </div>
           </div>
         </motion.div>
-      </section>
+      </motion.section>
 
       <HorizonStrip
         todayKey={todayKey}

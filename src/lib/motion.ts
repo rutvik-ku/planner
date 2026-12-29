@@ -25,3 +25,23 @@ export const CARD_HOVER = {
   y: -1.5,
   transition: { duration: 0.2, ease: SILK_EASE },
 };
+
+export const DECK_STAGGER = {
+  hidden: {},
+  visible: {
+    transition: {
+      delayChildren: 0.22,
+      staggerChildren: 0.09,
+    },
+  },
+};
+
+export const CARD_ENTRANCE = {
+  hidden: { opacity: 0, y: 18, scale: 0.985 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.48, ease: SILK_EASE },
+  },
+};

@@ -67,7 +67,12 @@ export const Navigation = memo(function Navigation() {
   return (
     <>
       {/* Desktop Left Rail (84px width, 20px icons, crisp 12px labels) */}
-      <aside className="hidden md:flex fixed left-4 top-4 bottom-4 z-30 w-[84px] flex-col items-center justify-between rounded-[22px] glass-rail py-4 px-1.5">
+      <motion.aside
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.42, ease: SILK_EASE }}
+        className="hidden md:flex fixed left-4 top-4 bottom-4 z-30 w-[84px] flex-col items-center justify-between rounded-[22px] glass-rail py-4 px-1.5"
+      >
         <div className="flex flex-col items-center gap-1.5 w-full">
           <motion.button
             whileTap={{ scale: 0.94 }}
@@ -168,7 +173,7 @@ export const Navigation = memo(function Navigation() {
             <span className="relative z-10 text-[12px] font-medium leading-none">Settings</span>
           </motion.button>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Mobile Bottom Nav with sliding layoutId highlight */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-safe pt-1">
