@@ -9,4 +9,4 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "rutvik-planner-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "a267938b-cfa5-41b3-a092-feda0c830d30"
