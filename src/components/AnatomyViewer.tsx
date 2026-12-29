@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -357,7 +357,7 @@ const BACK_MUSCLES: MuscleShapeDef[] = [
 
 const TILT_SPRING = { stiffness: 180, damping: 20, mass: 0.6 };
 
-interface FigureProps {
+interface VisualFigureProps {
   side: 'front' | 'back';
   uid: string;
   muscleVolume: Partial<Record<MuscleGroup, number>>;
@@ -365,13 +365,11 @@ interface FigureProps {
   maxVol: number;
   previewMode: boolean;
   isRestDay: boolean;
-  hoveredMuscle: MuscleGroup | null;
-  selectedMuscle: MuscleGroup | null;
-  onHoverMuscle: (m: MuscleGroup | null) => void;
-  onSelectMuscle: (m: MuscleGroup | null) => void;
+  focusedMuscle: MuscleGroup | null;
 }
 
-function AnatomyFigure({
+/** Purely visual sculpted anatomy SVG — strictly pointer-events: none so glows/blurs never interfere */
+function AnatomyFigureVisual({
   side,
   uid,
   muscleVolume,
@@ -379,11 +377,8 @@ function AnatomyFigure({
   maxVol,
   previewMode,
   isRestDay,
-  hoveredMuscle,
-  selectedMuscle,
-  onHoverMuscle,
-  onSelectMuscle,
-}: FigureProps) {
+  focusedMuscle,
+}: VisualFigureProps) {
   const silhouette = side === 'front' ? FRONT_SILHOUETTE : BACK_SILHOUETTE;
   const shapes = side === 'front' ? FRONT_MUSCLES : BACK_MUSCLES;
   const clipId = `${uid}-clip-${side}`;
@@ -400,8 +395,6 @@ function AnatomyFigure({
     () => !isRestDay && shapes.some((s) => (muscleVolume[s.muscle] ?? 0) > 0),
     [isRestDay, shapes, muscleVolume]
   );
-
-  const focusedMuscle = hoveredMuscle ?? selectedMuscle;
 
   const getGlowStrength = (muscle: MuscleGroup): { level: number; isPrimary: boolean; isFocused: boolean } => {
     const vol = isRestDay ? 0 : (muscleVolume[muscle] ?? 0);
@@ -425,7 +418,7 @@ function AnatomyFigure({
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center w-full h-full min-h-0 select-none">
+    <div className="pointer-events-none relative flex flex-col items-center justify-center w-full h-full min-h-0 select-none">
       {/* Subtle studio ambient emerald mist behind figure */}
       <div
         aria-hidden="true"
@@ -440,7 +433,8 @@ function AnatomyFigure({
 
       <svg
         viewBox="0 0 210 436"
-        className="relative z-10 h-full max-h-full w-auto max-w-full overflow-visible"
+        pointerEvents="none"
+        className="pointer-events-none relative z-10 h-full max-h-full w-auto max-w-full overflow-visible"
         preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={side === 'front' ? 'Front anatomical muscle map' : 'Back anatomical muscle map'}
@@ -649,7 +643,40 @@ function AnatomyFigure({
           </g>
         ))}
 
-        {/* Interactive hit regions (hover to glow, click to lock selection) */}
+      </svg>
+    </div>
+  );
+}
+
+interface HitLayerProps {
+  side: 'front' | 'back';
+  selectedMuscle: MuscleGroup | null;
+  onEnterMuscle: (m: MuscleGroup) => void;
+  onLeaveMuscle: (m: MuscleGroup) => void;
+  onSelectMuscle: (m: MuscleGroup | null) => void;
+}
+
+/**
+ * Dedicated non-rotated top-most invisible hit-target SVG layer.
+ * Never transforms in 3D, so hovering Biceps/Abs/Chest/Shoulders stays rock-steady.
+ */
+function AnatomyHitLayer({
+  side,
+  selectedMuscle,
+  onEnterMuscle,
+  onLeaveMuscle,
+  onSelectMuscle,
+}: HitLayerProps) {
+  const shapes = side === 'front' ? FRONT_MUSCLES : BACK_MUSCLES;
+
+  return (
+    <div className="pointer-events-none relative flex items-center justify-center w-full h-full min-h-0 select-none">
+      <svg
+        viewBox="0 0 210 436"
+        pointerEvents="none"
+        className="pointer-events-none h-full max-h-full w-auto max-w-full overflow-visible"
+        preserveAspectRatio="xMidYMid meet"
+      >
         {[1, -1].map((dir) => (
           <g key={`hit-${dir}`} transform={dir === -1 ? 'translate(210 0) scale(-1 1)' : undefined}>
             {shapes.map((s, idx) => (
@@ -659,13 +686,14 @@ function AnatomyFigure({
                 data-muscle={s.muscle}
                 fill="transparent"
                 stroke="transparent"
-                strokeWidth="4"
-                style={{ pointerEvents: 'all' }}
+                strokeWidth="6"
+                strokeLinejoin="round"
+                pointerEvents="all"
                 className="cursor-pointer"
-                onPointerEnter={() => onHoverMuscle(s.muscle)}
-                onPointerLeave={() => onHoverMuscle(null)}
-                onMouseEnter={() => onHoverMuscle(s.muscle)}
-                onMouseLeave={() => onHoverMuscle(null)}
+                onMouseEnter={() => onEnterMuscle(s.muscle)}
+                onMouseLeave={() => onLeaveMuscle(s.muscle)}
+                onPointerEnter={() => onEnterMuscle(s.muscle)}
+                onPointerLeave={() => onLeaveMuscle(s.muscle)}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectMuscle(selectedMuscle === s.muscle ? null : s.muscle);
@@ -703,17 +731,45 @@ export function AnatomyViewer({
   const [localSelected, setLocalSelected] = useState<MuscleGroup | null>(null);
   const [pointerActive, setPointerActive] = useState(false);
 
+  const leaveTimerRef = useRef<number | null>(null);
+
+  const clearLeaveTimer = useCallback(() => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearLeaveTimer, [clearLeaveTimer]);
+
+  const handleMuscleEnter = useCallback(
+    (muscle: MuscleGroup) => {
+      clearLeaveTimer();
+      setHoveredMuscle((prev) => (prev === muscle ? prev : muscle));
+    },
+    [clearLeaveTimer]
+  );
+
+  const handleMuscleLeave = useCallback(
+    (muscleId: MuscleGroup) => {
+      clearLeaveTimer();
+      leaveTimerRef.current = window.setTimeout(() => {
+        setHoveredMuscle((prev) => (prev === muscleId ? null : prev));
+        leaveTimerRef.current = null;
+      }, 100);
+    },
+    [clearLeaveTimer]
+  );
+
   const effectiveSelected = onSelectMuscle ? selectedMuscle : localSelected;
   const handleSelectMuscle = (m: MuscleGroup | null) => {
     if (onSelectMuscle) onSelectMuscle(m);
     else setLocalSelected(m);
   };
 
-  // GPU-only cursor parallax (zero React re-renders per pointer move!)
+  // GPU-only cursor parallax tracked on the OUTER non-rotated container
   const normX = useMotionValue(0.5);
   const normY = useMotionValue(0.5);
-  const tipX = useMotionValue(0);
-  const tipY = useMotionValue(0);
 
   const smoothX = useSpring(normX, TILT_SPRING);
   const smoothY = useSpring(normY, TILT_SPRING);
@@ -734,32 +790,18 @@ export function AnatomyViewer({
     const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(rect.height, 1)));
     normX.set(px);
     normY.set(py);
-
-    // Keep floating tooltip cleanly inside card bounds
-    const rawX = e.clientX - rect.left + 14;
-    const rawY = e.clientY - rect.top - 42;
-    const clampedX = Math.max(8, Math.min(rect.width - 196, rawX));
-    const clampedY = Math.max(8, Math.min(rect.height - 46, rawY < 8 ? e.clientY - rect.top + 16 : rawY));
-    tipX.set(clampedX);
-    tipY.set(clampedY);
     if (!pointerActive) setPointerActive(true);
-
-    // Reliable muscle detection across 3D preserve-3d transforms in Chromium/Safari
-    const rawTarget = (e.target as Element | null)?.getAttribute?.('data-muscle') as MuscleGroup | null;
-    if (rawTarget) {
-      setHoveredMuscle((prev) => (prev === rawTarget ? prev : rawTarget));
-    } else {
-      const hitEl = document.elementFromPoint(e.clientX, e.clientY);
-      const hitMuscle = (hitEl?.getAttribute?.('data-muscle') ?? null) as MuscleGroup | null;
-      setHoveredMuscle((prev) => (prev === hitMuscle ? prev : hitMuscle));
-    }
   };
 
   const onPointerLeave = () => {
     normX.set(0.5);
     normY.set(0.5);
-    setHoveredMuscle(null);
     setPointerActive(false);
+    clearLeaveTimer();
+    leaveTimerRef.current = window.setTimeout(() => {
+      setHoveredMuscle(null);
+      leaveTimerRef.current = null;
+    }, 100);
   };
 
   const maxVol = useMemo(
@@ -778,23 +820,17 @@ export function AnatomyViewer({
   const formatSetsText = (n: number) =>
     `${n.toFixed(1).replace(/\.0$/, '')} ${previewMode && !isRestDay && n > 0 ? 'planned' : n === 1 ? 'set' : 'sets'}`;
 
-  const renderCursorTooltip = () => (
+  // Stably anchored corner frosted tooltip (pointer-events-none, crisp 0.15s fade)
+  const renderCornerTooltip = () => (
     <AnimatePresence>
-      {hoveredMuscle && pointerActive && (
+      {hoveredMuscle && (
         <motion.div
-          key="cursor-hud"
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.94 }}
-          transition={{ duration: 0.14, ease: SILK_EASE }}
-          style={{
-            x: tipX,
-            y: tipY,
-            position: 'absolute',
-            left: 0,
-            top: 0,
-          }}
-          className="pointer-events-none z-30 max-w-[192px] rounded-xl border border-[#34d399]/35 bg-[#0a0b0a]/[0.92] px-2.5 py-1.5 shadow-lg text-[11px] leading-snug"
+          key="corner-hud"
+          initial={{ opacity: 0, y: 3 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 2 }}
+          transition={{ duration: 0.15, ease: SILK_EASE }}
+          className="pointer-events-none absolute left-2 top-2 z-30 max-w-[210px] rounded-xl border border-[#34d399]/35 bg-[#0a0b0a]/[0.92] px-2.5 py-1.5 shadow-lg text-[11px] leading-snug"
         >
           <div className="flex items-center gap-1.5 font-medium text-[#f3f1ec]">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34d399]" />
@@ -804,6 +840,9 @@ export function AnatomyViewer({
             {formatSetsText(focusedSets)} ({windowLabel})
             {focusedPr ? ` · PR ${focusedPr.weightKg > 0 ? `${focusedPr.weightKg} kg` : 'BW'} × ${focusedPr.reps}` : ''}
           </div>
+          {!compact && focusedLastDate && (
+            <div className="mt-0.5 text-[10px] text-[#a3a097]/80 tabular-nums">Last: {focusedLastDate}</div>
+          )}
         </motion.div>
       )}
     </AnimatePresence>
@@ -845,7 +884,11 @@ export function AnatomyViewer({
         style={stageStyle}
         className="relative flex h-[228px] w-full items-center justify-center rounded-2xl select-none"
       >
-        <motion.div style={tiltStyle} className="relative flex h-full w-full items-center justify-center">
+        {/* Tilting visual layer — strictly pointer-events-none */}
+        <motion.div
+          style={tiltStyle}
+          className="pointer-events-none relative flex h-full w-full items-center justify-center"
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={compactSide}
@@ -853,9 +896,9 @@ export function AnatomyViewer({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.18, ease: SILK_EASE }}
-              className="h-full w-full flex items-center justify-center"
+              className="pointer-events-none h-full w-full flex items-center justify-center"
             >
-              <AnatomyFigure
+              <AnatomyFigureVisual
                 side={compactSide}
                 uid={`${uid}-compact-${compactSide}`}
                 muscleVolume={muscleVolume}
@@ -863,17 +906,26 @@ export function AnatomyViewer({
                 maxVol={maxVol}
                 previewMode={previewMode}
                 isRestDay={isRestDay}
-                hoveredMuscle={hoveredMuscle}
-                selectedMuscle={effectiveSelected}
-                onHoverMuscle={setHoveredMuscle}
-                onSelectMuscle={handleSelectMuscle}
+                focusedMuscle={focusedMuscle}
               />
             </motion.div>
           </AnimatePresence>
         </motion.div>
 
         {specularOverlay}
-        {renderCursorTooltip()}
+
+        {/* Non-rotated top-most invisible hit-target SVG layer */}
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+          <AnatomyHitLayer
+            side={compactSide}
+            selectedMuscle={effectiveSelected}
+            onEnterMuscle={handleMuscleEnter}
+            onLeaveMuscle={handleMuscleLeave}
+            onSelectMuscle={handleSelectMuscle}
+          />
+        </div>
+
+        {renderCornerTooltip()}
 
         {/* Clean toggle pill to flip Front ↔ Back */}
         <button
@@ -927,12 +979,12 @@ export function AnatomyViewer({
         style={stageStyle}
         className="relative rounded-2xl"
       >
-        {/* Desktop & tablet: Side-by-side Front & Back tilting in unison */}
+        {/* Desktop & tablet visual layer (tilts in unison, strictly pointer-events-none) */}
         <motion.div
           style={tiltStyle}
-          className="hidden sm:grid sm:grid-cols-2 sm:grid-rows-[minmax(0,1fr)] gap-3 h-[340px] lg:h-[365px] min-h-0 items-center"
+          className="pointer-events-none hidden sm:grid sm:grid-cols-2 sm:grid-rows-[minmax(0,1fr)] gap-3 h-[340px] lg:h-[365px] min-h-0 items-center"
         >
-          <AnatomyFigure
+          <AnatomyFigureVisual
             side="front"
             uid={`${uid}-d-front`}
             muscleVolume={muscleVolume}
@@ -940,12 +992,9 @@ export function AnatomyViewer({
             maxVol={maxVol}
             previewMode={previewMode}
             isRestDay={isRestDay}
-            hoveredMuscle={hoveredMuscle}
-            selectedMuscle={effectiveSelected}
-            onHoverMuscle={setHoveredMuscle}
-            onSelectMuscle={handleSelectMuscle}
+            focusedMuscle={focusedMuscle}
           />
-          <AnatomyFigure
+          <AnatomyFigureVisual
             side="back"
             uid={`${uid}-d-back`}
             muscleVolume={muscleVolume}
@@ -953,16 +1002,31 @@ export function AnatomyViewer({
             maxVol={maxVol}
             previewMode={previewMode}
             isRestDay={isRestDay}
-            hoveredMuscle={hoveredMuscle}
-            selectedMuscle={effectiveSelected}
-            onHoverMuscle={setHoveredMuscle}
-            onSelectMuscle={handleSelectMuscle}
+            focusedMuscle={focusedMuscle}
           />
         </motion.div>
 
+        {/* Desktop & tablet NON-ROTATED top-most hit-target SVG layer */}
+        <div className="pointer-events-none hidden sm:grid sm:grid-cols-2 sm:grid-rows-[minmax(0,1fr)] gap-3 absolute inset-0 z-20 items-center">
+          <AnatomyHitLayer
+            side="front"
+            selectedMuscle={effectiveSelected}
+            onEnterMuscle={handleMuscleEnter}
+            onLeaveMuscle={handleMuscleLeave}
+            onSelectMuscle={handleSelectMuscle}
+          />
+          <AnatomyHitLayer
+            side="back"
+            selectedMuscle={effectiveSelected}
+            onEnterMuscle={handleMuscleEnter}
+            onLeaveMuscle={handleMuscleLeave}
+            onSelectMuscle={handleSelectMuscle}
+          />
+        </div>
+
         {/* Mobile: Single figure with smooth switch */}
         <div
-          className="sm:hidden h-[310px] flex items-center justify-center"
+          className="sm:hidden relative h-[310px] flex items-center justify-center"
           onDoubleClick={() => setMobileSide((s) => (s === 'front' ? 'back' : 'front'))}
         >
           <AnimatePresence mode="wait">
@@ -972,9 +1036,9 @@ export function AnatomyViewer({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.18, ease: SILK_EASE }}
-              className="h-full w-full flex items-center justify-center"
+              className="pointer-events-none h-full w-full flex items-center justify-center"
             >
-              <AnatomyFigure
+              <AnatomyFigureVisual
                 side={mobileSide}
                 uid={`${uid}-m-${mobileSide}`}
                 muscleVolume={muscleVolume}
@@ -982,17 +1046,23 @@ export function AnatomyViewer({
                 maxVol={maxVol}
                 previewMode={previewMode}
                 isRestDay={isRestDay}
-                hoveredMuscle={hoveredMuscle}
-                selectedMuscle={effectiveSelected}
-                onHoverMuscle={setHoveredMuscle}
-                onSelectMuscle={handleSelectMuscle}
+                focusedMuscle={focusedMuscle}
               />
             </motion.div>
           </AnimatePresence>
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+            <AnatomyHitLayer
+              side={mobileSide}
+              selectedMuscle={effectiveSelected}
+              onEnterMuscle={handleMuscleEnter}
+              onLeaveMuscle={handleMuscleLeave}
+              onSelectMuscle={handleSelectMuscle}
+            />
+          </div>
         </div>
 
         {specularOverlay}
-        {renderCursorTooltip()}
+        {renderCornerTooltip()}
       </div>
 
       {/* Subtle Rest & recovery status on rest days */}
