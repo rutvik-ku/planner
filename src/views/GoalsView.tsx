@@ -39,10 +39,10 @@ export function GoalsView() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-28 md:pb-10">
       <header>
-        <h1 className="text-3xl font-medium tracking-[-0.025em] text-[#f3f1ec]">
+        <h1 className="text-3xl font-medium tracking-[-0.025em] text-[#f5f3ee]">
           What you want from 2027
         </h1>
-        <p className="mt-1 text-sm text-[#a3a097]">
+        <p className="mt-1 text-sm text-[#c7c4bb]">
           Milestones, measurable targets, and linked daily habits.
         </p>
       </header>
@@ -57,7 +57,7 @@ export function GoalsView() {
           value={newGoalTitle}
           onChange={(e) => setNewGoalTitle(e.target.value)}
           placeholder="Add a goal, like: read 12 books"
-          className="w-full min-w-0 bg-transparent text-sm sm:text-[15px] text-[#f3f1ec] placeholder:text-[#a3a097] focus:outline-none"
+          className="w-full min-w-0 bg-transparent text-sm sm:text-[15px] text-[#f5f3ee] placeholder:text-[#c7c4bb] focus:outline-none"
         />
         <button
           type="submit"
@@ -89,7 +89,7 @@ export function GoalsView() {
             <div
               key={goal.id}
               className={`glass-card rounded-[22px] p-5 transition ${
-                expanded ? 'border-white/16' : ''
+                expanded ? 'border-white/[0.16]' : ''
               }`}
             >
               {/* Summary Header */}
@@ -100,14 +100,14 @@ export function GoalsView() {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-semibold text-[#f3f1ec]">{goal.title}</h2>
+                    <h2 className="text-lg font-semibold text-[#f5f3ee]">{goal.title}</h2>
                     {linkedHabit && (
-                      <span className="rounded-full border border-white/30 bg-white/12 px-2.5 py-0.5 text-[10px] font-medium text-[#e8b86d]">
+                      <span className="rounded-full border border-white/30 bg-white/[0.12] px-2.5 py-0.5 text-[11px] font-medium text-[#e8b86d]">
                         Linked: {linkedHabit.title}
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-[#a3a097] tabular-nums">
+                  <p className="mt-1 text-xs text-[#c7c4bb] tabular-nums">
                     {doneSteps} of {steps.length} steps
                     {goal.targetNumber ? ` · ${goal.currentNumber} / ${goal.targetNumber} ${goal.unitLabel}` : ''}
                     {` · by ${aimLabel}`}
@@ -116,9 +116,9 @@ export function GoalsView() {
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="text-sm font-bold text-[#e8b86d] tabular-nums">{pct}%</span>
                   {expanded ? (
-                    <ChevronUp className="h-4 w-4 text-[#a3a097]" />
+                    <ChevronUp className="h-4 w-4 text-[#c7c4bb]" />
                   ) : (
-                    <ChevronDown className="h-4 w-4 text-[#a3a097]" />
+                    <ChevronDown className="h-4 w-4 text-[#c7c4bb]" />
                   )}
                 </div>
               </button>
@@ -138,24 +138,24 @@ export function GoalsView() {
                 <div className="mt-5 space-y-5 border-t border-white/[0.08] pt-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#a3a097]">
+                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#c7c4bb]">
                         Goal title
                       </label>
                       <input
                         type="text"
                         value={goal.title}
                         onChange={(e) => updateGoal(goal.id, { title: e.target.value })}
-                        className="mt-1.5 w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-sm text-[#f3f1ec] focus:border-white/60 focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-sm text-[#f5f3ee] focus:border-white/60 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#a3a097]">
+                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#c7c4bb]">
                         Aim for
                       </label>
                       <select
                         value={goal.aimMonth}
                         onChange={(e) => updateGoal(goal.id, { aimMonth: Number(e.target.value) })}
-                        className="mt-1.5 w-full rounded-xl bg-[#0d0e0d] border border-white/15 px-3 py-2 text-sm text-[#f3f1ec] focus:border-white/60 focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl bg-[#0d0e0d] border border-white/15 px-3 py-2 text-sm text-[#f5f3ee] focus:border-white/60 focus:outline-none"
                       >
                         {MONTH_NAMES.map((m, idx) => (
                           <option key={m} value={idx + 1}>
@@ -167,7 +167,7 @@ export function GoalsView() {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-medium uppercase tracking-wider text-[#a3a097]">
+                    <label className="text-[11px] font-medium uppercase tracking-wider text-[#c7c4bb]">
                       Why this matters to you
                     </label>
                     <textarea
@@ -175,13 +175,13 @@ export function GoalsView() {
                       value={goal.whyText}
                       onChange={(e) => updateGoal(goal.id, { whyText: e.target.value })}
                       placeholder="Write your real reason so it keeps pulling you on hard days..."
-                      className="mt-1.5 w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-sm text-[#f3f1ec] placeholder:text-[#a3a097]/75 focus:border-white/60 focus:outline-none resize-none"
+                      className="mt-1.5 w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-sm text-[#f5f3ee] placeholder:text-[#c7c4bb] focus:border-white/60 focus:outline-none resize-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#a3a097]">
+                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#c7c4bb]">
                         Number to reach
                       </label>
                       <input
@@ -193,11 +193,11 @@ export function GoalsView() {
                           })
                         }
                         placeholder="e.g. 150"
-                        className="mt-1.5 w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-sm text-[#f3f1ec] tabular-nums focus:border-white/60 focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-sm text-[#f5f3ee] tabular-nums focus:border-white/60 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#a3a097]">
+                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#c7c4bb]">
                         Current progress
                       </label>
                       <div className="mt-1.5 flex gap-2">
@@ -206,19 +206,19 @@ export function GoalsView() {
                           step="0.1"
                           value={goal.currentNumber}
                           onChange={(e) => updateGoal(goal.id, { currentNumber: Number(e.target.value) || 0 })}
-                          className="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-sm text-[#f3f1ec] tabular-nums focus:border-white/60 focus:outline-none"
+                          className="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-sm text-[#f5f3ee] tabular-nums focus:border-white/60 focus:outline-none"
                         />
                         <input
                           type="text"
                           value={goal.unitLabel}
                           onChange={(e) => updateGoal(goal.id, { unitLabel: e.target.value })}
                           placeholder="unit"
-                          className="w-24 rounded-xl bg-black/35 border border-white/15 px-2.5 py-2 text-xs text-[#f3f1ec] focus:border-white/60 focus:outline-none"
+                          className="w-24 rounded-xl bg-black/35 border border-white/15 px-2.5 py-2 text-xs text-[#f5f3ee] focus:border-white/60 focus:outline-none"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#a3a097]">
+                      <label className="text-[11px] font-medium uppercase tracking-wider text-[#c7c4bb]">
                         Count a habit
                       </label>
                       <select
@@ -226,7 +226,7 @@ export function GoalsView() {
                         onChange={(e) =>
                           updateGoal(goal.id, { linkedHabitId: e.target.value || null })
                         }
-                        className="mt-1.5 w-full rounded-xl bg-[#0d0e0d] border border-white/15 px-3 py-2 text-sm text-[#f3f1ec] focus:border-white/60 focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl bg-[#0d0e0d] border border-white/15 px-3 py-2 text-sm text-[#f5f3ee] focus:border-white/60 focus:outline-none"
                       >
                         <option value="">None (manual)</option>
                         {data.habits.map((h) => (
@@ -240,7 +240,7 @@ export function GoalsView() {
 
                   {/* Checklist of Milestones / Steps */}
                   <div>
-                    <label className="text-[11px] font-medium uppercase tracking-wider text-[#a3a097]">
+                    <label className="text-[11px] font-medium uppercase tracking-wider text-[#c7c4bb]">
                       Milestones & Steps
                     </label>
                     <div className="mt-2 space-y-1.5">
@@ -249,8 +249,8 @@ export function GoalsView() {
                           key={step.id}
                           className={`flex items-center gap-2.5 rounded-xl px-3 py-2 border transition ${
                             step.completed
-                              ? 'bg-white/12 border-white/30 text-[#f3f1ec]'
-                              : 'bg-white/[0.03] border-white/[0.06] text-[#f3f1ec]'
+                              ? 'bg-white/[0.12] border-white/30 text-[#f5f3ee]'
+                              : 'bg-white/[0.03] border-white/[0.11] text-[#f5f3ee]'
                           }`}
                         >
                           <button
@@ -271,7 +271,7 @@ export function GoalsView() {
                             type="button"
                             onClick={() => deleteGoalStep(step.id)}
                             aria-label="Delete step"
-                            className="rounded-full p-1 text-[#a3a097]/75 hover:text-rose-300"
+                            className="rounded-full p-1 text-[#c7c4bb] hover:text-rose-300"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
@@ -287,18 +287,18 @@ export function GoalsView() {
                           setStepDrafts((prev) => ({ ...prev, [goal.id]: e.target.value }))
                         }
                         placeholder="Add step..."
-                        className="flex-1 rounded-xl bg-black/35 border border-white/20 px-3 py-2 text-xs sm:text-sm text-[#f3f1ec] placeholder:text-[#a3a097]/75 focus:border-white/55 focus:outline-none"
+                        className="flex-1 rounded-xl bg-black/35 border border-white/20 px-3 py-2 text-xs sm:text-sm text-[#f5f3ee] placeholder:text-[#c7c4bb] focus:border-white/55 focus:outline-none"
                       />
                       <button
                         type="submit"
-                        className="rounded-xl border border-white/30 bg-white/15 px-3.5 py-2 text-xs font-semibold text-[#f3f1ec] hover:bg-white/25 inline-flex items-center gap-1"
+                        className="rounded-xl border border-white/30 bg-white/15 px-3.5 py-2 text-xs font-semibold text-[#f5f3ee] hover:bg-white/25 inline-flex items-center gap-1"
                       >
                         <Plus className="h-3.5 w-3.5" /> Add
                       </button>
                     </form>
                   </div>
 
-                  <div className="flex justify-end pt-2 border-t border-white/[0.06]">
+                  <div className="flex justify-end pt-2 border-t border-white/[0.11]">
                     <button
                       type="button"
                       onClick={() => deleteGoal(goal.id)}

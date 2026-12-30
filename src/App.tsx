@@ -16,6 +16,7 @@ const HabitsView = lazy(() => import('./views/HabitsView').then((m) => ({ defaul
 const WorkoutView = lazy(() => import('./views/WorkoutView').then((m) => ({ default: m.WorkoutView })));
 const FocusView = lazy(() => import('./views/FocusView').then((m) => ({ default: m.FocusView })));
 const JournalView = lazy(() => import('./views/JournalView').then((m) => ({ default: m.JournalView })));
+const NotesView = lazy(() => import('./views/NotesView').then((m) => ({ default: m.NotesView })));
 const SettingsView = lazy(() => import('./views/SettingsView').then((m) => ({ default: m.SettingsView })));
 
 function ViewFallback() {
@@ -55,6 +56,8 @@ function AppShell() {
         return <FocusView />;
       case 'journal':
         return <JournalView />;
+      case 'notes':
+        return <NotesView />;
       case 'settings':
         return <SettingsView />;
       default:

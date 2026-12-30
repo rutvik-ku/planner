@@ -94,12 +94,12 @@ export function WeekView() {
       {/* Header Controls */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[#f3f1ec] tabular-nums">
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[#f5f3ee] tabular-nums">
             {mode === 'month'
               ? formatMonthYear(anchorObj.getFullYear(), anchorObj.getMonth())
               : formatWeekRange(weekStart)}
           </h1>
-          <p className="mt-0.5 text-xs text-[#a3a097]">Schedule and monthly overview</p>
+          <p className="mt-0.5 text-xs text-[#c7c4bb]">Schedule and monthly overview</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -107,7 +107,7 @@ export function WeekView() {
             <button
               onClick={() => handleStep(-1)}
               aria-label="Previous"
-              className="rounded-full p-2 text-[#f3f1ec]/85 hover:bg-white/[0.08] hover:text-[#f3f1ec] transition"
+              className="rounded-full p-2 text-[#f5f3ee]/85 hover:bg-white/[0.08] hover:text-[#f5f3ee] transition"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -120,7 +120,7 @@ export function WeekView() {
             <button
               onClick={() => handleStep(1)}
               aria-label="Next"
-              className="rounded-full p-2 text-[#f3f1ec]/85 hover:bg-white/[0.08] hover:text-[#f3f1ec] transition"
+              className="rounded-full p-2 text-[#f5f3ee]/85 hover:bg-white/[0.08] hover:text-[#f5f3ee] transition"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -132,7 +132,7 @@ export function WeekView() {
                 key={m}
                 onClick={() => setMode(m)}
                 className={`relative rounded-full px-3.5 py-1.5 font-medium capitalize transition-colors ${
-                  mode === m ? 'text-[#f3f1ec]' : 'text-[#a3a097] hover:text-[#f3f1ec]'
+                  mode === m ? 'text-[#f5f3ee]' : 'text-[#c7c4bb] hover:text-[#f5f3ee]'
                 }`}
               >
                 {mode === m && (
@@ -163,16 +163,16 @@ export function WeekView() {
             return (
               <div
                 key={dk}
-                className={`glass-card flex min-h-[260px] flex-col rounded-[20px] p-3.5 ${
-                  isToday ? 'border-white/22' : ''
+                className={`glass-card flex min-h-[260px] flex-col rounded-[20px] p-3.5 xl:p-2.5 ${
+                  isToday ? 'border-white/[0.22]' : ''
                 }`}
               >
-                <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-2">
+                <div className="mb-3 flex items-center justify-between border-b border-white/[0.11] pb-2 px-0.5">
                   <div>
-                    <p className={`text-[11px] font-semibold uppercase ${isToday ? 'text-[#e8b86d]' : 'text-[#a3a097]'}`}>
+                    <p className={`text-[11px] font-semibold uppercase ${isToday ? 'text-[#e8b86d]' : 'text-[#c7c4bb]'}`}>
                       {formatShortDay(dk)}
                     </p>
-                    <p className="text-lg font-bold text-[#f3f1ec] tabular-nums leading-tight">
+                    <p className="text-lg font-bold text-[#f5f3ee] tabular-nums leading-tight">
                       {dObj.getDate()}
                     </p>
                   </div>
@@ -182,7 +182,7 @@ export function WeekView() {
                         <Dumbbell className="h-3 w-3" />
                       </span>
                     )}
-                    <span className="text-[11px] text-[#a3a097] tabular-nums">
+                    <span className="text-[11px] text-[#c7c4bb] tabular-nums">
                       {dayTasks.filter((t) => t.completed).length}/{dayTasks.length}
                     </span>
                   </div>
@@ -192,7 +192,7 @@ export function WeekView() {
                   {dayTasks.map((t) => (
                     <div
                       key={t.id}
-                      className={`group flex items-start gap-2 rounded-xl p-2 text-xs transition ${
+                      className={`group flex items-start gap-1.5 rounded-xl p-2 text-xs transition ${
                         'inner-row'
                       }`}
                     >
@@ -209,12 +209,12 @@ export function WeekView() {
                         {t.completed && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className={`leading-snug ${t.completed ? 'line-through text-[#a3a097]/75' : 'text-[#f3f1ec]'}`}>
+                        <p className={`leading-snug ${t.completed ? 'line-through text-[#c7c4bb]' : 'text-[#f5f3ee]'}`}>
                           {t.isUnskippable && <Lock className="mr-1 inline h-2.5 w-2.5 text-[#e8b86d]" />}
                           {t.title}
                         </p>
                         {t.time && (
-                          <p className="mt-0.5 text-[10px] text-[#a3a097] tabular-nums">
+                          <p className="mt-0.5 text-[11px] text-[#c7c4bb] tabular-nums">
                             {formatTime12h(t.time)}
                           </p>
                         )}
@@ -222,7 +222,7 @@ export function WeekView() {
                       <button
                         onClick={() => deleteTask(t.id)}
                         aria-label="Delete task"
-                        className="opacity-0 group-hover:opacity-100 text-[#a3a097]/75 hover:text-rose-300 transition"
+                        className="opacity-0 group-hover:opacity-100 text-[#c7c4bb] hover:text-rose-300 transition"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -238,14 +238,14 @@ export function WeekView() {
                       value={quickText}
                       onChange={(e) => setQuickText(e.target.value)}
                       placeholder="Add task..."
-                      className="w-full rounded-xl bg-black/45 border border-white/30 px-2.5 py-1.5 text-xs text-[#f3f1ec] focus:outline-none"
+                      className="w-full rounded-xl bg-black/45 border border-white/30 px-2.5 py-1.5 text-xs text-[#f5f3ee] focus:outline-none"
                     />
                     <div className="flex items-center gap-1.5">
                       <input
                         type="time"
                         value={quickTime}
                         onChange={(e) => setQuickTime(e.target.value)}
-                        className="flex-1 min-w-0 rounded-xl bg-black/45 border border-white/15 px-2 py-1 text-[10px] text-[#f3f1ec] focus:outline-none"
+                        className="flex-1 min-w-0 rounded-xl bg-black/45 border border-white/15 px-2 py-1 text-[11px] text-[#f5f3ee] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -254,7 +254,7 @@ export function WeekView() {
                         className={`rounded-lg p-1.5 border ${
                           quickLock
                             ? 'border-[#e8b86d]/50 bg-[#e8b86d]/20 text-[#e8b86d]'
-                            : 'border-white/10 text-[#a3a097]'
+                            : 'border-white/10 text-[#c7c4bb]'
                         }`}
                       >
                         <Lock className="h-3 w-3" />
@@ -267,7 +267,7 @@ export function WeekView() {
                       <button
                         type="button"
                         onClick={() => setQuickAddDay(null)}
-                        className="rounded-full px-2.5 py-1 text-[11px] text-[#a3a097] hover:text-[#f3f1ec]"
+                        className="rounded-full px-2.5 py-1 text-[11px] text-[#c7c4bb] hover:text-[#f5f3ee]"
                       >
                         Cancel
                       </button>
@@ -281,7 +281,7 @@ export function WeekView() {
                       setQuickTime('');
                       setQuickLock(false);
                     }}
-                    className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-white/20 py-1.5 text-xs text-[#a3a097] hover:border-white/45 hover:text-[#e8b86d] transition"
+                    className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-white/20 py-1.5 text-xs text-[#c7c4bb] hover:border-white/45 hover:text-[#e8b86d] transition"
                   >
                     <Plus className="h-3.5 w-3.5" /> Add
                   </button>
@@ -305,10 +305,10 @@ export function WeekView() {
                   <div
                     key={dk}
                     className={`rounded-xl py-1.5 text-center ${
-                      isToday ? 'bg-white/18 text-[#f3f1ec]' : 'text-[#f3f1ec]/85'
+                      isToday ? 'bg-white/[0.18] text-[#f5f3ee]' : 'text-[#f5f3ee]/85'
                     }`}
                   >
-                    <div className="text-[10px] uppercase text-[#a3a097]">{formatShortDay(dk)}</div>
+                    <div className="text-[11px] uppercase text-[#c7c4bb]">{formatShortDay(dk)}</div>
                     <div className="text-sm font-bold tabular-nums">{parseDateKey(dk).getDate()}</div>
                   </div>
                 );
@@ -333,9 +333,9 @@ export function WeekView() {
                 return (
                   <div
                     key={hr}
-                    className="grid grid-cols-[64px_repeat(7,1fr)] gap-1 border-b border-white/[0.05] h-[52px]"
+                    className="grid grid-cols-[64px_repeat(7,1fr)] gap-1 border-b border-white/[0.09] h-[52px]"
                   >
-                    <div className="pr-2 pt-1 text-right text-[11px] text-[#a3a097]/75 tabular-nums">
+                    <div className="pr-2 pt-1 text-right text-[11px] text-[#c7c4bb] tabular-nums">
                       {label}
                     </div>
                     {weekDays.map((dk) => {
@@ -360,12 +360,12 @@ export function WeekView() {
                                 e.stopPropagation();
                                 toggleTask(t.id);
                               }}
-                              className={`mb-0.5 flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-medium text-left truncate border ${
+                              className={`mb-0.5 flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] font-medium text-left truncate border ${
                                 t.completed
                                   ? 'bg-white/15 border-white/30 text-[#e8b86d]/70 line-through'
                                   : t.isUnskippable
-                                    ? 'bg-[#e8b86d]/18 border-[#e8b86d]/45 text-[#f3f1ec]'
-                                    : 'bg-white/18 border-white/35 text-emerald-50'
+                                    ? 'bg-[#e8b86d]/[0.18] border-[#e8b86d]/45 text-[#f5f3ee]'
+                                    : 'bg-white/[0.18] border-white/35 text-emerald-50'
                               }`}
                             >
                               {t.isUnskippable && <Lock className="h-2.5 w-2.5 shrink-0" />}
@@ -395,7 +395,7 @@ export function WeekView() {
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 placeholder="Class, gym, C practice..."
-                className="flex-1 min-w-[160px] rounded-full bg-black/40 border border-white/15 px-3 py-1.5 text-xs text-[#f3f1ec] focus:outline-none"
+                className="flex-1 min-w-[160px] rounded-full bg-black/40 border border-white/15 px-3 py-1.5 text-xs text-[#f5f3ee] focus:outline-none"
               />
               <button type="submit" className="pill-white px-4 py-1.5 text-xs">
                 Save
@@ -403,7 +403,7 @@ export function WeekView() {
               <button
                 type="button"
                 onClick={() => setQuickAddDay(null)}
-                className="text-xs text-[#a3a097] hover:text-[#f3f1ec] px-2"
+                className="text-xs text-[#c7c4bb] hover:text-[#f5f3ee] px-2"
               >
                 Cancel
               </button>
@@ -415,7 +415,7 @@ export function WeekView() {
       {/* MONTH MODE: Calendar grid with task dots, workout checks & unskippable heat */}
       {mode === 'month' && (
         <div className="glass-card rounded-[22px] p-4 sm:p-5">
-          <div className="grid grid-cols-7 gap-2 pb-2 text-center text-[11px] font-semibold uppercase tracking-wider text-[#a3a097]">
+          <div className="grid grid-cols-7 gap-2 pb-2 text-center text-[11px] font-semibold uppercase tracking-wider text-[#c7c4bb]">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
               <div key={d}>{d}</div>
             ))}
@@ -441,12 +441,12 @@ export function WeekView() {
                     isToday
                       ? 'border-white/25 bg-white/[0.08]'
                       : inMonth
-                        ? 'border-white/[0.06] bg-white/[0.025] hover:bg-white/[0.06]'
+                        ? 'border-white/[0.11] bg-white/[0.03] hover:bg-white/[0.07]'
                         : 'border-transparent bg-transparent opacity-30'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
-                    <span className={`text-xs sm:text-sm font-semibold tabular-nums ${isToday ? 'text-[#e8b86d]' : 'text-[#f3f1ec]'}`}>
+                    <span className={`text-xs sm:text-sm font-semibold tabular-nums ${isToday ? 'text-[#e8b86d]' : 'text-[#f5f3ee]'}`}>
                       {parseDateKey(dateKey).getDate()}
                     </span>
                     {workoutDone && <Dumbbell className="h-3 w-3 text-[#e8b86d]" />}
@@ -468,7 +468,7 @@ export function WeekView() {
                           />
                         ))}
                         {dTasks.length > 4 && (
-                          <span className="text-[9px] text-[#a3a097] tabular-nums">+{dTasks.length - 4}</span>
+                          <span className="text-[11px] text-[#c7c4bb] tabular-nums">+{dTasks.length - 4}</span>
                         )}
                       </div>
                     )}
@@ -481,7 +481,7 @@ export function WeekView() {
                       </div>
                     )}
                     {dTasks.length > 0 && (
-                      <p className="hidden sm:block text-[10px] text-[#a3a097] tabular-nums">
+                      <p className="hidden sm:block text-[11px] text-[#c7c4bb] tabular-nums">
                         {dDone}/{dTasks.length}
                       </p>
                     )}

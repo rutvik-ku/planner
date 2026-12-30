@@ -160,6 +160,19 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
     return jsonResponse({ ok: true, id });
   }
 
+  if (action === 'notes_set') {
+    const notes = String(body.notes ?? '');
+    await db
+      .prepare(
+        `INSERT INTO daily_metrics (date, water_ml, protein_g, notes, updated_at)
+         VALUES (?, 0, 0, ?, datetime('now'))
+         ON CONFLICT(date) DO UPDATE SET notes = ?, updated_at = datetime('now')`
+      )
+      .bind(date, notes, notes)
+      .run();
+    return jsonResponse({ ok: true });
+  }
+
   if (action === 'weight_delete') {
     const id = String(body.id ?? '');
     if (id) await db.prepare('DELETE FROM weight_logs WHERE id = ?').bind(id).run();

@@ -6,6 +6,7 @@ export type ViewId =
   | 'workout'
   | 'focus'
   | 'journal'
+  | 'notes'
   | 'settings';
 
 export type UnitSystem = 'metric' | 'imperial';

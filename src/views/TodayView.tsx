@@ -107,7 +107,7 @@ const PlannerInputBar = memo(function PlannerInputBar({
     <div className="w-full space-y-2">
       <form
         onSubmit={handleSubmit}
-        className="glass-input flex w-full items-center gap-2.5 rounded-full py-2 pl-6 pr-2"
+        className="glass-input flex w-full items-center gap-2 sm:gap-2.5 rounded-full py-2 pl-4 sm:pl-6 pr-2"
       >
         <input
           type="text"
@@ -117,7 +117,7 @@ const PlannerInputBar = memo(function PlannerInputBar({
             if (!e.target.value.trim()) setChipOverrides({});
           }}
           placeholder="Type your day in one sentence"
-          className="w-full min-w-0 bg-transparent text-[15px] text-[#f3f1ec] placeholder:text-[#a3a097]/85 focus:outline-none"
+          className="w-full min-w-0 bg-transparent text-[14px] sm:text-[15px] text-[#f5f3ee] placeholder:text-[#c7c4bb] focus:outline-none"
         />
         <QuickVoiceButton
           onTranscript={(spoken) => setNlpInput((prev) => (prev ? `${prev}, ${spoken}` : spoken))}
@@ -126,7 +126,7 @@ const PlannerInputBar = memo(function PlannerInputBar({
           whileTap={TAP_SCALE}
           type="submit"
           disabled={parsedChips.length === 0}
-          className="pill-white shrink-0 px-5 py-2 text-[13px] disabled:opacity-35 disabled:cursor-not-allowed"
+          className="pill-white shrink-0 px-4 sm:px-5 py-2 text-[13px] disabled:opacity-35 disabled:cursor-not-allowed"
         >
           Add
         </motion.button>
@@ -144,30 +144,30 @@ const PlannerInputBar = memo(function PlannerInputBar({
             {parsedChips.map((chip, idx) => (
               <div
                 key={chip.tempId}
-                className="flex flex-wrap items-center gap-1 rounded-full border border-white/12 bg-[#0a0b0a]/85 px-2.5 py-1 text-[11px] text-[#f3f1ec]"
+                className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/[0.16] bg-[#0a0c0b]/[0.92] px-3 py-1.5 text-[12px] text-[#f5f3ee]"
               >
                 <button
                   type="button"
                   onClick={() => toggleChipLock(idx, chip.isUnskippable)}
                   title="Toggle non-negotiable"
-                  className={chip.isUnskippable ? 'text-[#e8b86d]' : 'text-[#a3a097] hover:text-[#e8b86d]'}
+                  className={chip.isUnskippable ? 'text-[#e8b86d]' : 'text-[#c7c4bb] hover:text-[#e8b86d]'}
                 >
-                  <Lock className="h-3 w-3" />
+                  <Lock className="h-3.5 w-3.5" />
                 </button>
                 <span className="font-medium">{chip.title}</span>
                 <button
                   type="button"
                   onClick={() => toggleChipDate(idx, chip.date)}
-                  className="rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[10px] text-[#a3a097] hover:text-[#f3f1ec]"
+                  className="rounded-full bg-white/[0.1] px-2 py-0.5 text-[11px] text-[#d6d3cb] hover:bg-white/[0.16] hover:text-[#f5f3ee]"
                 >
                   {chip.dateLabel}
                 </button>
                 <button
                   type="button"
                   onClick={() => cycleChipTime(idx, chip.time)}
-                  className="inline-flex items-center gap-0.5 rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[10px] text-[#a3a097] hover:text-[#f3f1ec] tabular-nums"
+                  className="inline-flex items-center gap-1 rounded-full bg-white/[0.1] px-2 py-0.5 text-[11px] text-[#d6d3cb] hover:bg-white/[0.16] hover:text-[#f5f3ee] tabular-nums"
                 >
-                  <Clock className="h-2.5 w-2.5" />
+                  <Clock className="h-3 w-3" />
                   {chip.time ? formatTime12h(chip.time) : 'Time'}
                 </button>
               </div>
@@ -183,7 +183,7 @@ const PlannerInputBar = memo(function PlannerInputBar({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.18, ease: SILK_EASE }}
-            className="inline-flex items-center gap-3 rounded-full border border-white/12 bg-[#0a0b0a]/85 px-3.5 py-1.5 text-xs text-[#f3f1ec]"
+            className="inline-flex items-center gap-3 rounded-full border border-white/[0.12] bg-[#0a0b0a]/85 px-3.5 py-1.5 text-xs text-[#f5f3ee]"
           >
             <span>
               Added {lastAddedBanner.count} {lastAddedBanner.count === 1 ? 'thing' : 'things'}.
@@ -197,7 +197,7 @@ const PlannerInputBar = memo(function PlannerInputBar({
             >
               Undo
             </button>
-            <button onClick={() => setLastAddedBanner(null)} className="text-[#a3a097] hover:text-[#f3f1ec]">
+            <button onClick={() => setLastAddedBanner(null)} className="text-[#c7c4bb] hover:text-[#f5f3ee]">
               <X className="h-3 w-3" />
             </button>
           </motion.div>
@@ -225,7 +225,7 @@ const HorizonStrip = memo(function HorizonStrip({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.49, duration: 0.42, ease: SILK_EASE }}
-      className="shrink-0 mt-2 flex gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+      className="shrink-0 mt-4 flex gap-2 overflow-x-auto no-scrollbar py-1"
     >
       {horizonDays.map((dk) => {
         const dObj = parseDateKey(dk);
@@ -241,20 +241,20 @@ const HorizonStrip = memo(function HorizonStrip({
             key={dk}
             whileTap={{ scale: 0.95 }}
             onClick={() => onSelectDate(dk)}
-            className={`flex min-w-[66px] flex-1 shrink-0 flex-col items-center rounded-xl px-2 py-1.5 transition-colors border ${isSelected
-                ? 'border-[#e8b86d]/40 bg-[#0a0b0a]/75 text-[#f3f1ec]'
-                : 'border-transparent bg-transparent text-[#a3a097] hover:bg-white/[0.04] hover:text-[#f3f1ec]'
+            className={`sky-text-shadow flex min-w-[70px] flex-1 shrink-0 flex-col items-center rounded-xl px-2 py-2 transition-colors border ${isSelected
+                ? 'border-[#e8b86d]/55 bg-[#0a0c0b]/[0.82] text-[#f5f3ee]'
+                : 'border-transparent bg-transparent text-[#dcd9d0] hover:bg-[#0a0c0b]/[0.48] hover:text-[#f5f3ee]'
               }`}
           >
-            <span className={`text-[10.5px] ${isToday ? 'text-[#e8b86d] font-medium' : ''}`}>
+            <span className={`text-[12px] leading-tight whitespace-nowrap ${isToday ? 'text-[#e8b86d] font-semibold' : 'font-medium'}`}>
               {isToday ? 'Today' : formatShortDay(dk)} {isJan1 ? 'Jan 1' : dayNum}
             </span>
-            <div className="mt-1 flex h-1.5 items-center gap-1">
+            <div className="mt-1.5 flex h-1.5 items-center gap-1">
               {Array.from({ length: Math.min(4, Math.max(tasksForDay.length > 0 ? tasksForDay.length : 1, 1)) }).map(
                 (_, i) => (
                   <span
                     key={i}
-                    className={`h-1 w-1 rounded-full ${tasksForDay.length === 0 ? 'bg-white/15' : i < doneTasks ? 'bg-[#34d399]' : 'bg-white/28'
+                    className={`h-1.5 w-1.5 rounded-full ${tasksForDay.length === 0 ? 'bg-white/25' : i < doneTasks ? 'bg-[#34d399]' : 'bg-white/40'
                       }`}
                   />
                 )
@@ -397,8 +397,8 @@ export function TodayView() {
   const longDateLabel = formatLongDate(selectedDate);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] xl:w-[92%] flex-col md:min-h-[calc(100svh-2.5rem)] pb-24 md:pb-2">
-      <header className="shrink-0 w-full space-y-3">
+    <div className="mx-auto flex w-full max-w-[1440px] xl:w-[92%] flex-col md:min-h-[calc(100svh-3rem)] pb-24 md:pb-4">
+      <header className="shrink-0 w-full space-y-4">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -406,18 +406,18 @@ export function TodayView() {
           className="flex flex-wrap items-baseline justify-between gap-2"
         >
           <div>
-            <p className="text-[13.5px] text-[#a3a097] flex items-center gap-2.5">
+            <p className="sky-text-shadow text-[14px] font-medium text-[#e0ddd5] flex items-center gap-3">
               <span>{longDateLabel}</span>
               {!isViewingToday && (
                 <button
                   onClick={() => setSelectedDate(todayKey)}
-                  className="text-xs text-[#e8b86d] hover:underline underline-offset-4"
+                  className="text-[13px] font-medium text-[#e8b86d] hover:underline underline-offset-4"
                 >
                   Back to today
                 </button>
               )}
             </p>
-            <h1 className="mt-0.5 text-3xl sm:text-[40px] font-medium leading-tight tracking-[-0.025em] text-[#f3f1ec]">
+            <h1 className="sky-text-shadow mt-1 text-3xl sm:text-[38px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#f5f3ee]">
               {greeting}, {data.settings.name}
             </h1>
           </div>
@@ -437,41 +437,41 @@ export function TodayView() {
         </motion.div>
       </header>
 
-      {/* Open center breathing room for twilight mountains & lake */}
-      <div className="h-[140px] sm:h-[170px] md:h-auto md:flex-1 md:min-h-[120px] pointer-events-none" aria-hidden="true" />
+      {/* Balanced twilight landscape breathing room (capped so tall monitors don't strand the cards) */}
+      <div className="h-[48px] sm:h-[64px] md:flex-1 md:min-h-[48px] md:max-h-[120px] pointer-events-none" aria-hidden="true" />
 
       {/* 3 Spacious warm glass cards (Today, Workout, Fuel) */}
       <motion.section
         variants={DECK_STAGGER}
         initial="hidden"
         animate="visible"
-        className="shrink-0 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch"
+        className="shrink-0 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.9fr)_minmax(0,0.96fr)] gap-4 lg:gap-5 items-stretch"
       >
         {/* 1. TODAY (+ inline mini Focus launcher) */}
         <motion.div
           variants={CARD_ENTRANCE}
           whileHover={CARD_HOVER}
-          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px]"
+          className="glass-card rounded-[22px] p-5 lg:p-6 flex flex-col justify-between min-h-[348px]"
         >
           <div className="flex-1 flex flex-col">
-            <div className="flex items-baseline justify-between mb-3">
-              <h2 className="text-[17px] font-medium text-[#f3f1ec]">Today</h2>
-              <span className="text-[13px] text-[#a3a097] tabular-nums">
+            <div className="flex items-baseline justify-between gap-3 mb-4">
+              <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#f5f3ee]">Today</h2>
+              <span className="text-[13px] font-medium text-[#c7c4bb] tabular-nums">
                 {doneCount} of {dayTasks.length}
               </span>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {visibleTasks.length === 0 ? (
-                <p className="py-6 text-[15px] text-[#a3a097]">Nothing scheduled yet.</p>
+                <p className="py-8 text-[15px] text-[#c7c4bb]">Nothing scheduled yet.</p>
               ) : (
                 visibleTasks.map((task, idx) => (
                   <div key={task.id}>
                     {nowInsertIndex === idx && (
-                      <div className="my-1.5 flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#e8b86d]" />
-                        <div className="h-px flex-1 bg-[#e8b86d]/55" />
-                        <span className="text-[11.5px] text-[#e8b86d] tabular-nums">
+                      <div className="my-2 flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-[#e8b86d] shrink-0" />
+                        <div className="h-px flex-1 bg-[#e8b86d]/60" />
+                        <span className="text-[12px] font-medium text-[#e8b86d] tabular-nums">
                           {formatTime12h(currentTime24)}
                         </span>
                       </div>
@@ -479,31 +479,31 @@ export function TodayView() {
                     <motion.button
                       whileTap={{ scale: 0.985 }}
                       onClick={() => toggleTask(task.id)}
-                      className="group flex w-full items-center gap-2.5 rounded-xl px-1.5 py-2 text-left hover:bg-white/[0.045] transition-colors"
+                      className="group flex min-h-[42px] w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/[0.06] transition-colors"
                     >
                       <motion.span
                         animate={task.completed ? { scale: [0.8, 1.12, 1] } : { scale: 1 }}
                         transition={CHECK_SPRING}
-                        className={`flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border transition-colors ${task.completed
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${task.completed
                             ? 'border-[#34d399] bg-[#34d399] text-[#05110c]'
-                            : 'border-white/28 group-hover:border-white/50'
+                            : 'border-white/[0.38] group-hover:border-white/65'
                           }`}
                       >
                         {task.completed && <Check className="h-3 w-3" strokeWidth={3} />}
                       </motion.span>
-                      <div className="min-w-0 flex-1 flex items-center gap-1.5">
+                      <div className="min-w-0 flex-1 flex items-center gap-2">
                         {task.isUnskippable && (
                           <Lock className="h-3.5 w-3.5 shrink-0 text-[#e8b86d]" aria-label="Unskippable" />
                         )}
                         <span
-                          className={`strike-label truncate text-[15px] ${task.completed ? 'strike-label-done text-[#a3a097]/65' : 'text-[#f3f1ec]'
+                          className={`strike-label truncate text-[15px] leading-snug ${task.completed ? 'strike-label-done text-[#c7c4bb]' : 'text-[#f5f3ee]'
                             }`}
                         >
                           {task.title}
                         </span>
                       </div>
                       {task.time && (
-                        <span className="shrink-0 text-[12px] text-[#a3a097] tabular-nums">
+                        <span className="shrink-0 pl-2 text-[13px] font-medium text-[#c7c4bb] tabular-nums">
                           {formatTime12h(task.time)}
                         </span>
                       )}
@@ -513,10 +513,10 @@ export function TodayView() {
               )}
 
               {isViewingToday && nowInsertIndex === -1 && visibleTasks.length > 0 && (
-                <div className="mt-2 flex items-center gap-2 px-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#e8b86d]" />
-                  <div className="h-px flex-1 bg-[#e8b86d]/50" />
-                  <span className="text-[11.5px] text-[#e8b86d] tabular-nums">
+                <div className="mt-3 flex items-center gap-2 px-2">
+                  <span className="h-2 w-2 rounded-full bg-[#e8b86d] shrink-0" />
+                  <div className="h-px flex-1 bg-[#e8b86d]/60" />
+                  <span className="text-[12px] font-medium text-[#e8b86d] tabular-nums">
                     Now {formatTime12h(currentTime24)}
                   </span>
                 </div>
@@ -524,17 +524,17 @@ export function TodayView() {
             </div>
 
             {/* Slim mini Focus launcher tucked neatly right above footer divider */}
-            <div className="mt-auto pt-3">
-              <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+            <div className="mt-auto pt-4">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.12] bg-white/[0.05] px-3.5 py-2.5">
                 <motion.button
                   whileTap={TAP_SCALE}
                   onClick={toggleFocusTimer}
-                  className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#f3f1ec] hover:text-[#e8b86d] transition-colors tabular-nums"
+                  className="inline-flex min-h-[30px] items-center gap-2 text-[14px] font-medium text-[#f5f3ee] hover:text-[#e8b86d] transition-colors tabular-nums"
                 >
                   {focusTimer.running ? (
-                    <Pause className="h-3.5 w-3.5 text-[#e8b86d] fill-current" />
+                    <Pause className="h-4 w-4 text-[#e8b86d] fill-current" />
                   ) : (
-                    <Play className="h-3.5 w-3.5 text-[#e8b86d] fill-current" />
+                    <Play className="h-4 w-4 text-[#e8b86d] fill-current" />
                   )}
                   <span>
                     {focusTimer.running || focusTimer.remainingSec < focusTimer.durationMin * 60
@@ -543,15 +543,15 @@ export function TodayView() {
                   </span>
                 </motion.button>
 
-                <div className="flex items-center gap-1 text-[12px] tabular-nums">
+                <div className="flex items-center gap-1 text-[12px] font-medium tabular-nums">
                   {[25, 50, 90].map((m) => (
                     <motion.button
                       key={m}
                       whileTap={TAP_SCALE}
                       onClick={() => setFocusDuration(m)}
-                      className={`rounded-full px-2.5 py-0.5 transition-colors ${focusTimer.durationMin === m
-                          ? 'bg-white/[0.12] text-[#f3f1ec]'
-                          : 'text-[#a3a097] hover:text-[#f3f1ec]'
+                      className={`min-h-[30px] min-w-[34px] rounded-full px-2.5 py-1 transition-colors ${focusTimer.durationMin === m
+                          ? 'bg-white/[0.16] text-[#f5f3ee]'
+                          : 'text-[#c7c4bb] hover:bg-white/[0.08] hover:text-[#f5f3ee]'
                         }`}
                     >
                       {m}
@@ -561,9 +561,9 @@ export function TodayView() {
                     <button
                       onClick={() => setFocusDuration(focusTimer.durationMin)}
                       title="Reset focus timer"
-                      className="text-[#a3a097] hover:text-[#f3f1ec] ml-0.5"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-[#c7c4bb] hover:bg-white/[0.08] hover:text-[#f5f3ee] ml-0.5"
                     >
-                      <RotateCcw className="h-3 w-3" />
+                      <RotateCcw className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
@@ -571,20 +571,20 @@ export function TodayView() {
             </div>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between text-[13px]">
+          <div className="mt-4 pt-3 border-t border-white/[0.11] flex items-center justify-between text-[13px] font-medium">
             {hiddenCount > 0 || showAllTasks ? (
               <button
                 onClick={() => setShowAllTasks((v) => !v)}
-                className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors"
+                className="text-[#c7c4bb] hover:text-[#f5f3ee] transition-colors"
               >
                 {showAllTasks ? 'Show less' : `${hiddenCount} more`}
               </button>
             ) : (
-              <span className="text-[#a3a097]/70">All shown</span>
+              <span className="text-[#c7c4bb]">All shown</span>
             )}
             <button
               onClick={() => setActiveView('week')}
-              className="text-[#a3a097] hover:text-[#e8b86d] transition-colors"
+              className="text-[#c7c4bb] hover:text-[#e8b86d] transition-colors"
             >
               Week →
             </button>
@@ -595,12 +595,12 @@ export function TodayView() {
         <motion.div
           variants={CARD_ENTRANCE}
           whileHover={CARD_HOVER}
-          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px]"
+          className="glass-card rounded-[22px] p-5 lg:p-6 flex flex-col justify-between min-h-[348px]"
         >
-          <div className="space-y-2">
+          <div className="flex-1 flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-[17px] font-medium text-[#f3f1ec]">Workout</h2>
-              <span className="text-[13px] text-[#a3a097] tabular-nums">
+              <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#f5f3ee]">Workout</h2>
+              <span className="text-[13px] font-medium text-[#c7c4bb] tabular-nums">
                 {workoutDay?.isRest
                   ? dayExercises.length > 0
                     ? `${totalWorkoutSets} optional sets`
@@ -612,30 +612,31 @@ export function TodayView() {
             </div>
 
             <div>
-              <p className="text-[24px] font-medium leading-tight text-[#f3f1ec]">
+              <p className="text-[24px] font-semibold leading-tight text-[#f5f3ee]">
                 {workoutDay?.name ?? 'Rest'}
               </p>
-              <p className="mt-0.5 text-[13.5px] text-[#a3a097]">{workoutDay?.subtitle ?? 'Recovery'}</p>
+              <p className="mt-1 text-[14px] text-[#c7c4bb]">{workoutDay?.subtitle ?? 'Recovery'}</p>
             </div>
 
-            <AnatomyViewer
-              muscleVolume={bodyMuscleData.volume}
-              muscleRawSets={bodyMuscleData.rawSets}
-              musclePrimaryFlags={bodyMuscleData.primaryFlags}
-              previewMode={loggedTodaySets.length === 0}
-              isRestDay={Boolean(workoutDay?.isRest && loggedTodaySets.length === 0 && dayExercises.length === 0)}
-              windowLabel="Today"
-              getTopLiftForMuscle={getTopLiftForMuscle}
-              compact
-            />
+            <div className="flex-1 flex items-center justify-center py-2">
+              <AnatomyViewer
+                muscleVolume={bodyMuscleData.volume}
+                muscleRawSets={bodyMuscleData.rawSets}
+                musclePrimaryFlags={bodyMuscleData.primaryFlags}
+                previewMode={loggedTodaySets.length === 0}
+                isRestDay={Boolean(workoutDay?.isRest && loggedTodaySets.length === 0 && dayExercises.length === 0)}
+                windowLabel="Today"
+                getTopLiftForMuscle={getTopLiftForMuscle}
+                compact
+              />
+            </div>
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.07]">
-            <span className="text-[13px] text-[#a3a097] truncate">Society gym</span>
+          <div className="mt-4 flex items-center justify-end gap-3 pt-3 border-t border-white/[0.11]">
             <motion.button
               whileTap={TAP_SCALE}
               onClick={() => setActiveView('workout')}
-              className="pill-white shrink-0 px-5 py-2 text-[13px] inline-flex items-center gap-1.5"
+              className="pill-white shrink-0 min-h-[38px] px-5 py-2 text-[13px] inline-flex items-center gap-2"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               {loggedTodaySets.length > 0 ? 'Continue' : 'Start'}
@@ -647,39 +648,39 @@ export function TodayView() {
         <motion.div
           variants={CARD_ENTRANCE}
           whileHover={CARD_HOVER}
-          className="glass-card rounded-[22px] p-5 flex flex-col justify-between min-h-[312px] sm:col-span-2 lg:col-span-1"
+          className="glass-card rounded-[22px] p-5 lg:p-6 flex flex-col justify-between min-h-[348px] sm:col-span-2 lg:col-span-1"
         >
-          <div className="flex items-baseline justify-between mb-2">
-            <h2 className="text-[17px] font-medium text-[#f3f1ec]">Fuel</h2>
-            <span className="text-[13px] text-[#a3a097]">Lean bulk</span>
+          <div className="flex items-baseline justify-between gap-3 mb-4">
+            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#f5f3ee]">Fuel</h2>
+            <span className="text-[13px] font-medium text-[#c7c4bb]">Lean bulk</span>
           </div>
 
-          <div className="flex-1 flex flex-col justify-center space-y-3.5 py-1">
+          <div className="flex-1 flex flex-col justify-center space-y-4">
             {/* Water 2-column row */}
-            <div className="flex items-center gap-2.5 xl:gap-3.5">
+            <div className="flex items-center gap-3 xl:gap-4">
               <WaterGlass currentMl={metric.waterMl} targetMl={data.settings.waterTargetMl} />
 
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex items-center justify-between gap-1">
-                  <div className="flex items-center gap-1 min-w-0">
-                    <span className="text-[12.5px] xl:text-[13px] text-[#a3a097]">Water</span>
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-[13.5px] font-medium text-[#c7c4bb]">Water</span>
                     {metric.waterMl > 0 && (
                       <motion.button
                         whileTap={TAP_SCALE}
                         onClick={() => undoWater(selectedDate)}
                         title="Undo water"
-                        className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors shrink-0"
+                        className="text-[#c7c4bb] hover:text-[#f5f3ee] transition-colors shrink-0"
                       >
-                        <Undo2 className="h-3 w-3" />
+                        <Undo2 className="h-3.5 w-3.5" />
                       </motion.button>
                     )}
                   </div>
-                  <span className="text-[12px] xl:text-[13px] font-medium text-[#f3f1ec] tabular-nums whitespace-nowrap">
+                  <span className="text-[13px] xl:text-[14px] font-semibold text-[#f5f3ee] tabular-nums whitespace-nowrap">
                     {displayWaterCompact(metric.waterMl, data.settings.waterTargetMl, data.settings.unitSystem)}
                   </span>
                 </div>
 
-                <div className="progress-track h-[7px] bg-white/[0.11]">
+                <div className="progress-track h-[8px]">
                   <motion.div
                     initial={false}
                     animate={{ scaleX: waterPct }}
@@ -697,7 +698,7 @@ export function TodayView() {
                       key={amt}
                       whileTap={TAP_SCALE}
                       onClick={() => addWater(amt, selectedDate)}
-                      className="fuel-pill flex items-center justify-center py-1 text-[12px] font-medium tabular-nums"
+                      className="fuel-pill flex items-center justify-center py-1.5 text-[13px] font-medium tabular-nums"
                     >
                       +{amt}
                     </motion.button>
@@ -707,14 +708,14 @@ export function TodayView() {
             </div>
 
             {/* Hairline divider */}
-            <div className="h-px w-full bg-white/[0.08]" />
+            <div className="h-px w-full bg-white/[0.11]" />
 
             {/* Calories row */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[13.5px] text-[#a3a097]">Calories</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[12.5px] xl:text-[13.5px] font-medium text-[#f3f1ec] tabular-nums whitespace-nowrap">
+                <span className="text-[13.5px] font-medium text-[#c7c4bb]">Calories</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[13px] xl:text-[14px] font-semibold text-[#f5f3ee] tabular-nums whitespace-nowrap">
                     {metric.calories} / {calorieGoal} kcal
                   </span>
                   {metric.calories > 0 && (
@@ -722,23 +723,23 @@ export function TodayView() {
                       whileTap={TAP_SCALE}
                       onClick={() => undoCalories(selectedDate)}
                       title="Undo calories"
-                      className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors"
+                      className="text-[#c7c4bb] hover:text-[#f5f3ee] transition-colors"
                     >
-                      <Undo2 className="h-3 w-3" />
+                      <Undo2 className="h-3.5 w-3.5" />
                     </motion.button>
                   )}
                   <motion.button
                     whileTap={TAP_SCALE}
                     onClick={() => setShowCalInput((v) => !v)}
                     title="Custom calories"
-                    className="text-[#f3f1ec]/80 hover:text-[#f3f1ec] transition-colors"
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-[#f5f3ee] hover:bg-white/[0.1] transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </motion.button>
                 </div>
               </div>
 
-              <div className="progress-track h-[7px] bg-white/[0.11]">
+              <div className="progress-track h-[8px]">
                 <motion.div
                   initial={false}
                   animate={{ scaleX: caloriePct }}
@@ -761,16 +762,16 @@ export function TodayView() {
                       setShowCalInput(false);
                     }
                   }}
-                  className="flex items-center gap-1.5"
+                  className="flex items-center gap-2"
                 >
                   <input
                     type="number"
                     value={calInput}
                     onChange={(e) => setCalInput(e.target.value)}
                     placeholder="kcal"
-                    className="min-w-0 flex-1 rounded-full bg-black/45 border border-white/15 px-3 py-1 text-xs text-[#f3f1ec] tabular-nums focus:outline-none"
+                    className="min-w-0 flex-1 rounded-full bg-black/50 border border-white/20 px-3 py-1.5 text-xs text-[#f5f3ee] placeholder:text-[#c7c4bb] tabular-nums focus:outline-none"
                   />
-                  <motion.button whileTap={TAP_SCALE} type="submit" className="pill-white px-3 py-1 text-xs">
+                  <motion.button whileTap={TAP_SCALE} type="submit" className="pill-white min-h-[34px] px-4 py-1 text-xs">
                     Add
                   </motion.button>
                 </form>
@@ -781,7 +782,7 @@ export function TodayView() {
                       key={kcal}
                       whileTap={TAP_SCALE}
                       onClick={() => addCalories(kcal, selectedDate)}
-                      className="fuel-pill flex items-center justify-center py-1 text-[12px] font-medium tabular-nums"
+                      className="fuel-pill flex items-center justify-center py-1.5 text-[13px] font-medium tabular-nums"
                     >
                       +{kcal}
                     </motion.button>
@@ -791,14 +792,14 @@ export function TodayView() {
             </div>
 
             {/* Hairline divider */}
-            <div className="h-px w-full bg-white/[0.08]" />
+            <div className="h-px w-full bg-white/[0.11]" />
 
             {/* Protein row */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[13.5px] text-[#a3a097]">Protein</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[12.5px] xl:text-[13.5px] font-medium text-[#f3f1ec] tabular-nums whitespace-nowrap">
+                <span className="text-[13.5px] font-medium text-[#c7c4bb]">Protein</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[13px] xl:text-[14px] font-semibold text-[#f5f3ee] tabular-nums whitespace-nowrap">
                     {metric.proteinG} / {data.settings.proteinTargetG} g
                   </span>
                   {metric.proteinG > 0 && (
@@ -806,23 +807,23 @@ export function TodayView() {
                       whileTap={TAP_SCALE}
                       onClick={() => undoProtein(selectedDate)}
                       title="Undo protein"
-                      className="text-[#a3a097] hover:text-[#f3f1ec] transition-colors"
+                      className="text-[#c7c4bb] hover:text-[#f5f3ee] transition-colors"
                     >
-                      <Undo2 className="h-3 w-3" />
+                      <Undo2 className="h-3.5 w-3.5" />
                     </motion.button>
                   )}
                   <motion.button
                     whileTap={TAP_SCALE}
                     onClick={() => setShowMealInput((v) => !v)}
                     title="Custom meal"
-                    className="text-[#f3f1ec]/80 hover:text-[#f3f1ec] transition-colors"
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-[#f5f3ee] hover:bg-white/[0.1] transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </motion.button>
                 </div>
               </div>
 
-              <div className="progress-track h-[7px] bg-white/[0.11]">
+              <div className="progress-track h-[8px]">
                 <motion.div
                   initial={false}
                   animate={{ scaleX: proteinPct }}
@@ -846,23 +847,23 @@ export function TodayView() {
                       setShowMealInput(false);
                     }
                   }}
-                  className="flex items-center gap-1.5"
+                  className="flex items-center gap-2"
                 >
                   <input
                     type="number"
                     value={mealGrams}
                     onChange={(e) => setMealGrams(e.target.value)}
                     placeholder="g"
-                    className="w-14 rounded-full bg-black/45 border border-white/15 px-2.5 py-1 text-xs text-[#f3f1ec] tabular-nums focus:outline-none"
+                    className="w-16 rounded-full bg-black/50 border border-white/20 px-3 py-1.5 text-xs text-[#f5f3ee] placeholder:text-[#c7c4bb] tabular-nums focus:outline-none"
                   />
                   <input
                     type="text"
                     value={mealLabel}
                     onChange={(e) => setMealLabel(e.target.value)}
                     placeholder="Meal"
-                    className="min-w-0 flex-1 rounded-full bg-black/45 border border-white/15 px-3 py-1 text-xs text-[#f3f1ec] focus:outline-none"
+                    className="min-w-0 flex-1 rounded-full bg-black/50 border border-white/20 px-3 py-1.5 text-xs text-[#f5f3ee] placeholder:text-[#c7c4bb] focus:outline-none"
                   />
-                  <motion.button whileTap={TAP_SCALE} type="submit" className="pill-white px-3 py-1 text-xs">
+                  <motion.button whileTap={TAP_SCALE} type="submit" className="pill-white min-h-[34px] px-4 py-1 text-xs">
                     Add
                   </motion.button>
                 </form>
@@ -873,7 +874,7 @@ export function TodayView() {
                       key={g}
                       whileTap={TAP_SCALE}
                       onClick={() => addProtein(g, 'Quick add', selectedDate)}
-                      className="fuel-pill flex items-center justify-center py-1 text-[12px] font-medium tabular-nums"
+                      className="fuel-pill flex items-center justify-center py-1.5 text-[13px] font-medium tabular-nums"
                     >
                       +{g}
                     </motion.button>

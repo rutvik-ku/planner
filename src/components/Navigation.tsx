@@ -8,6 +8,7 @@ import {
   Flame,
   MoreHorizontal,
   Settings,
+  StickyNote,
   Target,
   Timer,
   X,
@@ -30,6 +31,7 @@ const PRIMARY_NAV: NavItem[] = [
   { id: 'workout', label: 'Workout', icon: Dumbbell },
   { id: 'focus', label: 'Focus', icon: Timer },
   { id: 'journal', label: 'Journal', icon: BookOpen },
+  { id: 'notes', label: 'Notes', icon: StickyNote },
 ];
 
 const MOBILE_MAIN: ViewId[] = ['today', 'week', 'workout', 'habits'];
@@ -73,13 +75,13 @@ export const Navigation = memo(function Navigation() {
         transition={{ duration: 0.42, ease: SILK_EASE }}
         className="hidden md:flex fixed left-4 top-4 bottom-4 z-30 w-[84px] flex-col items-center justify-between rounded-[22px] glass-rail py-4 px-1.5"
       >
-        <div className="flex flex-col items-center gap-1.5 w-full">
+        <div className="flex flex-col items-center gap-1 w-full overflow-y-auto no-scrollbar">
           <motion.button
             whileTap={{ scale: 0.94 }}
             onClick={() => handleSelect('today')}
             title="Lockin"
             aria-label="Home"
-            className="mb-3 flex h-10 w-10 items-center justify-center text-[#e8b86d] opacity-90 hover:opacity-100 transition-opacity"
+            className="mb-2 flex h-10 w-10 shrink-0 items-center justify-center text-[#e8b86d] opacity-90 hover:opacity-100 transition-opacity"
           >
             <svg
               width="26"
@@ -105,8 +107,8 @@ export const Navigation = memo(function Navigation() {
                 key={item.id}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => handleSelect(item.id)}
-                className={`relative flex w-full flex-col items-center justify-center gap-1.5 rounded-xl py-2.5 px-1 transition-colors ${
-                  active ? 'text-[#f3f1ec]' : 'text-[#a3a097] hover:text-[#f3f1ec]'
+                className={`relative flex w-full shrink-0 flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 transition-colors ${
+                  active ? 'text-[#f5f3ee]' : 'text-[#c7c4bb] hover:bg-white/[0.06] hover:text-[#f5f3ee]'
                 }`}
               >
                 {active && (
@@ -114,12 +116,12 @@ export const Navigation = memo(function Navigation() {
                     <motion.span
                       layoutId="rail-active-bg"
                       transition={INDICATOR_SPRING}
-                      className="absolute inset-0 rounded-xl bg-white/[0.08]"
+                      className="absolute inset-0 rounded-xl bg-white/[0.11] border border-white/[0.10]"
                     />
                     <motion.span
                       layoutId="rail-active-bar"
                       transition={INDICATOR_SPRING}
-                      className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-[#e8b86d]"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-[3px] rounded-full bg-[#e8b86d]"
                     />
                   </>
                 )}
@@ -142,14 +144,14 @@ export const Navigation = memo(function Navigation() {
             className="flex flex-col items-center gap-1 py-0.5"
           >
             <span className={`h-1.5 w-1.5 rounded-full ${syncDotClass}`} />
-            <span className="text-[10px] text-[#a3a097] font-medium">{syncLabel}</span>
+            <span className="text-[11px] text-[#c7c4bb] font-medium">{syncLabel}</span>
           </div>
 
           <motion.button
             whileTap={{ scale: 0.96 }}
             onClick={() => handleSelect('settings')}
             className={`relative flex w-full flex-col items-center justify-center gap-1.5 rounded-xl py-2.5 px-1 transition-colors ${
-              activeView === 'settings' ? 'text-[#f3f1ec]' : 'text-[#a3a097] hover:text-[#f3f1ec]'
+              activeView === 'settings' ? 'text-[#f5f3ee]' : 'text-[#c7c4bb] hover:bg-white/[0.06] hover:text-[#f5f3ee]'
             }`}
           >
             {activeView === 'settings' && (
@@ -157,12 +159,12 @@ export const Navigation = memo(function Navigation() {
                 <motion.span
                   layoutId="rail-active-bg"
                   transition={INDICATOR_SPRING}
-                  className="absolute inset-0 rounded-xl bg-white/[0.08]"
+                  className="absolute inset-0 rounded-xl bg-white/[0.11] border border-white/[0.10]"
                 />
                 <motion.span
                   layoutId="rail-active-bar"
                   transition={INDICATOR_SPRING}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-[#e8b86d]"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-[3px] rounded-full bg-[#e8b86d]"
                 />
               </>
             )}
@@ -187,37 +189,37 @@ export const Navigation = memo(function Navigation() {
                 key={id}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => handleSelect(id)}
-                className={`relative flex min-h-[46px] min-w-[58px] flex-col items-center justify-center gap-1 rounded-2xl px-2 transition-colors ${
-                  active ? 'text-[#f3f1ec]' : 'text-[#a3a097]'
+                className={`relative flex min-h-[48px] min-w-[60px] flex-col items-center justify-center gap-1 rounded-2xl px-2 transition-colors ${
+                  active ? 'text-[#f5f3ee]' : 'text-[#c7c4bb]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="mobile-tab-bg"
                     transition={INDICATOR_SPRING}
-                    className="absolute inset-0 rounded-2xl bg-white/[0.09]"
+                    className="absolute inset-0 rounded-2xl bg-white/[0.12] border border-white/[0.10]"
                   />
                 )}
                 <Icon
                   className={`relative z-10 h-[19px] w-[19px] ${active ? 'text-[#e8b86d]' : ''}`}
                   strokeWidth={active ? 2 : 1.7}
                 />
-                <span className="relative z-10 text-[10px] font-medium">{item.label}</span>
+                <span className="relative z-10 text-[11px] font-medium">{item.label}</span>
               </motion.button>
             );
           })}
           <motion.button
             whileTap={{ scale: 0.94 }}
             onClick={() => setMoreOpen((v) => !v)}
-            className={`relative flex min-h-[46px] min-w-[58px] flex-col items-center justify-center gap-1 rounded-2xl px-2 transition-colors ${
-              moreOpen || isSecondaryActive ? 'text-[#f3f1ec]' : 'text-[#a3a097]'
+            className={`relative flex min-h-[48px] min-w-[60px] flex-col items-center justify-center gap-1 rounded-2xl px-2 transition-colors ${
+              moreOpen || isSecondaryActive ? 'text-[#f5f3ee]' : 'text-[#c7c4bb]'
             }`}
           >
             {(moreOpen || isSecondaryActive) && (
               <motion.span
                 layoutId="mobile-tab-bg"
                 transition={INDICATOR_SPRING}
-                className="absolute inset-0 rounded-2xl bg-white/[0.09]"
+                className="absolute inset-0 rounded-2xl bg-white/[0.12] border border-white/[0.10]"
               />
             )}
             {moreOpen ? (
@@ -225,7 +227,7 @@ export const Navigation = memo(function Navigation() {
             ) : (
               <MoreHorizontal className="relative z-10 h-[19px] w-[19px]" />
             )}
-            <span className="relative z-10 text-[10px] font-medium">More</span>
+            <span className="relative z-10 text-[11px] font-medium">More</span>
           </motion.button>
         </div>
       </nav>
@@ -263,6 +265,7 @@ export const Navigation = memo(function Navigation() {
                     { id: 'goals', label: 'Goals', icon: Target },
                     { id: 'focus', label: 'Focus', icon: Timer },
                     { id: 'journal', label: 'Journal', icon: BookOpen },
+                    { id: 'notes', label: 'Notes', icon: StickyNote },
                     { id: 'settings', label: 'Settings', icon: Settings },
                   ] as NavItem[]
                 ).map((item) => {
@@ -274,11 +277,13 @@ export const Navigation = memo(function Navigation() {
                       whileTap={{ scale: 0.97 }}
                       onClick={() => handleSelect(item.id)}
                       className={`inner-row flex min-h-[50px] items-center gap-3 rounded-2xl px-4 text-left ${
-                        active ? 'border-[#e8b86d]/40 bg-white/[0.08]' : ''
+                        item.id === 'settings' ? 'col-span-2 justify-center' : ''
+                      } ${
+                        active ? 'border-[#e8b86d]/45 bg-white/[0.11]' : ''
                       }`}
                     >
-                      <Icon className={`h-[18px] w-[18px] ${active ? 'text-[#e8b86d]' : 'text-[#a3a097]'}`} />
-                      <span className="text-sm font-medium text-[#f3f1ec]">{item.label}</span>
+                      <Icon className={`h-[18px] w-[18px] ${active ? 'text-[#e8b86d]' : 'text-[#c7c4bb]'}`} />
+                      <span className="text-sm font-medium text-[#f5f3ee]">{item.label}</span>
                     </motion.button>
                   );
                 })}

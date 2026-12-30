@@ -130,6 +130,7 @@ interface AppContextValue {
   addExerciseToDay: (ex: Omit<WorkoutExercise, 'id'>) => void;
   deleteExercise: (id: string) => void;
 
+  saveDailyNotes: (dateKey: string, notes: string) => void;
   saveJournalEntry: (entry: Omit<JournalEntry, 'updatedAt'>) => void;
   logFocusSession: (durationMin: number, taskId: string | null, taskTitle: string | null, status?: string) => void;
 
@@ -1259,6 +1260,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [syncCall]
   );
 
+  const saveDailyNotes = useCallback(
+    (dateKey: string, notes: string) => {
+      setData((prev) => {
+        const existing = prev.dailyMetrics.find((m) => m.date === dateKey);
+        const dailyMetrics = existing
+          ? prev.dailyMetrics.map((m) => (m.date === dateKey ? { ...m, notes } : m))
+          : [...prev.dailyMetrics, { date: dateKey, waterMl: 0, calories: 0, proteinG: 0, weightKg: null, notes }];
+        return { ...prev, dailyMetrics };
+      });
+      void syncCall('/api/metrics', 'POST', { action: 'notes_set', date: dateKey, notes });
+    },
+    [syncCall]
+  );
+
   const saveJournalEntry = useCallback(
     (entry: Omit<JournalEntry, 'updatedAt'>) => {
       const full: JournalEntry = { ...entry, updatedAt: new Date().toISOString() };
@@ -1482,6 +1497,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     deleteWorkoutSet,
     addExerciseToDay,
     deleteExercise,
+    saveDailyNotes,
     saveJournalEntry,
     logFocusSession,
     focusTimer,
